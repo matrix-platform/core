@@ -7,9 +7,12 @@ return function ($receiver, $subject, $body, $options) {
 
     $mailer->Host = $options['host'];
     $mailer->Port = $options['port'];
-    $mailer->SMTPAuth = true;
-    $mailer->Username = $options['username'];
-    $mailer->Password = $options['password'];
+
+    if ($options['username'] && $options['password']) {
+        $mailer->SMTPAuth = true;
+        $mailer->Username = $options['username'];
+        $mailer->Password = $options['password'];
+    }
 
     if ($options['auth']) {
         $mailer->AuthType = $options['auth'];

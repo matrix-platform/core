@@ -21,7 +21,7 @@ return new class() {
 
         $log = [
             'mailer' => $options['mailer'],
-            'sender' => $options['username'],
+            'sender' => $options['sender'] ?? $options['username'],
             'receiver' => $options['to'],
             'subject' => render($options['subject'], $options),
             'content' => render($options['content'], $options),
