@@ -26,6 +26,8 @@ return [
 
     'languages' => 'en|tw',
 
+    'legacy-decrypt' => true,
+
     'max-thumb-size' => 1920,
 
     'sms-cooldown' => 60,

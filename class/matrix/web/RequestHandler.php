@@ -122,11 +122,20 @@ trait RequestHandler {
     private function decrypt($form) {
         if (key_exists('DATA', $form)) {
             if (key_exists('KEY', $form)) {
-                openssl_private_decrypt(base64_urldecode($form['KEY']), $decrypted, file_get_contents(APP_DATA . 'rsa-private-key'), OPENSSL_PKCS1_OAEP_PADDING);
+                $aes = null;
 
-                $aes = json_decode($decrypted, true);
-                $aes['iv'] = base64_decode($aes['iv']);
-                $aes['key'] = base64_decode($aes['key']);
+                if (is_string($form['KEY']) && @openssl_private_decrypt(base64_urldecode($form['KEY']), $decrypted, file_get_contents(APP_DATA . 'rsa-private-key'), OPENSSL_PKCS1_OAEP_PADDING)) {
+                    $info = json_decode($decrypted, true);
+                    $key = is_string(@$info['key']) ? base64_decode($info['key'], true) : false;
+
+                    if ($key !== false && strlen($key) === 32) {
+                        $aes = ['key' => $key];
+                    }
+                }
+
+                if (!$aes) {
+                    $this->badRequest();
+                }
 
                 $this->set("MATRIX_AES", $aes);
 
@@ -135,7 +144,13 @@ trait RequestHandler {
                 $aes = $this->get("MATRIX_AES");
             }
 
-            $decrypted = $this->jsonDecode(decrypt_data($form['DATA'], $aes['key'], $aes['iv']));
+            $data = (is_string($form['DATA']) && is_string(@$aes['key'])) ? aes_decrypt(base64_urldecode($form['DATA']), $aes['key']) : false;
+
+            if ($data === false) {
+                $this->badRequest();
+            }
+
+            $decrypted = $this->jsonDecode($data);
 
             if (is_array($decrypted)) {
                 $form = array_replace($form, $decrypted);
@@ -154,11 +169,15 @@ trait RequestHandler {
         $json = json_decode($text, true);
 
         if ($json === null && json_last_error() !== JSON_ERROR_NONE) {
-            header("HTTP/1.1 400 Bad Request");
-            exit;
+            $this->badRequest();
         }
 
         return $json;
+    }
+
+    private function badRequest() {
+        header("HTTP/1.1 400 Bad Request");
+        exit;
     }
 
 }

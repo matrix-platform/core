@@ -12,6 +12,51 @@ use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityPolicy;
 use Twig\Sandbox\SecurityPolicyInterface;
 
+function aes_decrypt($data, $key) {
+    if (!is_string($data) || strlen($data) < 28 || !is_string($key) || strlen($key) !== 32) {
+        return false;
+    }
+
+    return openssl_decrypt(substr($data, 12, -16), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr($data, 0, 12), substr($data, -16));
+}
+
+function aes_encrypt($payload, $key) {
+    $iv = random_bytes(12);
+    $data = openssl_encrypt((string) $payload, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+
+    return $iv . $data . $tag;
+}
+
+function aes_key() {
+    static $key;
+
+    if ($key === null) {
+        $secret = cfg('system.default-key');
+
+        if ($secret && $secret !== 'SECRET') {
+            $key = hash('sha256', $secret, true);
+        } else {
+            $file = create_folder(APP_DATA) . 'aes-key';
+
+            if (!is_file($file)) {
+                $temp = tempnam(APP_DATA, 'aes');
+
+                file_put_contents($temp, bin2hex(random_bytes(32)));
+                @link($temp, $file);
+                unlink($temp);
+            }
+
+            $key = @hex2bin(trim(@file_get_contents($file)));
+
+            if (!$key || strlen($key) !== 32) {
+                throw new RuntimeException("Invalid AES key file: {$file}");
+            }
+        }
+    }
+
+    return $key;
+}
+
 function base64_urldecode($data) {
     return base64_decode(str_replace(['-', '_'], ['+', '/'], $data));
 }
@@ -60,31 +105,30 @@ function db($prefix = 'DB') {
 }
 
 function decrypt_data($text, $key = null, $iv = null) {
+    if (!is_string($text)) {
+        return false;
+    }
+
     $text = base64_urldecode($text);
+    $data = aes_decrypt($text, ($key === null || $key === '') ? aes_key() : hash('sha256', $key, true));
 
-    if ($key === null) {
-        $key = cfg('system.default-key');
+    if ($data === false && cfg('system.legacy-decrypt')) {
+        if ($key === null) {
+            $key = cfg('system.default-key');
+        }
+
+        if ($iv === null) {
+            $iv = cfg('system.default-iv');
+        }
+
+        $data = @openssl_decrypt(substr($text, 0, -16), 'AES-256-GCM', $key, OPENSSL_RAW_DATA, $iv ?: $key, substr($text, -16));
     }
 
-    if ($iv === null) {
-        $iv = cfg('system.default-iv');
-    }
-
-    return openssl_decrypt(substr($text, 0, -16), 'AES-256-GCM', $key, OPENSSL_RAW_DATA, $iv ?: $key, substr($text, -16));
+    return $data;
 }
 
-function encrypt_data($payload, $key = null, $iv = null, $safe = false) {
-    if ($key === null) {
-        $key = cfg('system.default-key');
-    }
-
-    if ($iv === null) {
-        $iv = cfg('system.default-iv');
-    }
-
-    $data = openssl_encrypt($payload, 'AES-256-GCM', $key, OPENSSL_RAW_DATA, $iv ?: $key, $tag);
-
-    return $safe ? base64_urlencode($data . $tag) : base64_encode($data . $tag);
+function encrypt_data($payload, $key = null, $iv = null, $safe = true) {
+    return base64_urlencode(aes_encrypt($payload, ($key === null || $key === '') ? aes_key() : hash('sha256', $key, true)));
 }
 
 function find_resource($path) {
