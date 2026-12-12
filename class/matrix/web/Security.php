@@ -20,4 +20,8 @@ trait Security {
         return $table->model()->count($conditions) >= $count;
     }
 
+    private function simulatePasswordCheck($password) {
+        password_hash(is_string($password) ? $password : '', PASSWORD_DEFAULT);
+    }
+
 }

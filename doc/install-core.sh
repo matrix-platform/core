@@ -6,6 +6,7 @@ cp ${folder}/doc/htaccess www/.htaccess
 
 mkdir -p cfg class controller/backend data doc files i18n logs menu table view/native view/twig www/files
 chmod 777 data files logs www/files
+cp ${folder}/doc/files-htaccess www/files/.htaccess
 
 touch .gitignore
 

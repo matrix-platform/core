@@ -10,7 +10,7 @@ trait RememberMe {
         if ($token) {
             $this->removeToken();
 
-            @unlink(APP_DATA . $this->getTokenName() . '/' . $token);
+            @unlink($this->getTokenFile($token));
 
             return true;
         }
@@ -24,10 +24,10 @@ trait RememberMe {
         $token = $this->getToken();
 
         if ($token) {
-            $file = APP_DATA . $this->getTokenName() . '/' . $token;
+            $file = $this->getTokenFile($token);
             $who = json_decode(@file_get_contents($file), true);
 
-            if ($who) {
+            if (is_array($who) && isset($who['id'])) {
                 unlink($file);
 
                 $this->remember($who);
@@ -45,12 +45,15 @@ trait RememberMe {
         $folder = create_folder(APP_DATA . $this->getTokenName());
 
         if ($folder) {
-            while (true) {
-                $token = sha1(uniqid('', true));
-                $file = "{$folder}/{$token}";
+            $data = json_encode(['id' => @$who['id'], 'password' => @$who['password']]);
 
-                if (!file_exists($file)) {
-                    file_put_contents($file, json_encode($who));
+            while (true) {
+                $token = bin2hex(random_bytes(32));
+                $handle = @fopen($this->getTokenFile($token), 'x');
+
+                if ($handle) {
+                    fwrite($handle, $data);
+                    fclose($handle);
 
                     $this->setToken($token);
 
@@ -61,7 +64,23 @@ trait RememberMe {
     }
 
     private function getToken() {
-        return @$_COOKIE[$this->getTokenName()];
+        $token = @$_COOKIE[$this->getTokenName()];
+
+        if ($token === null) {
+            return null;
+        }
+
+        if (is_string($token) && preg_match('/^[a-f0-9]{64}$/', $token)) {
+            return $token;
+        }
+
+        $this->removeToken();
+
+        return null;
+    }
+
+    private function getTokenFile($token) {
+        return APP_DATA . $this->getTokenName() . '/' . $token;
     }
 
     private function removeToken() {

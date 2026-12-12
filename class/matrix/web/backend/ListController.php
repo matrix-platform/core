@@ -115,6 +115,14 @@ class ListController extends Controller {
         }
 
         $columns = $this->getColumns();
+        $table = $this->table();
+
+        foreach (array_keys($form) as $name) {
+            if (is_string($name) && !isset($columns[$name]) && (str_contains($name, '.') || isset($table->{$name}))) {
+                unset($form[$name]);
+            }
+        }
+
         $search = @$form['q'];
 
         if ($search) {

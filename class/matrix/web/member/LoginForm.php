@@ -25,7 +25,7 @@ class LoginForm extends Controller {
 
     protected function process($form) {
         $args = $this->args();
-        $path = $args ? base64_urldecode($args[0]) : $this->returnPath();
+        $path = $args ? safe_path(base64_urldecode($args[0]), $this->returnPath()) : $this->returnPath();
 
         $result = ['success' => true, 'path' => $path];
 

@@ -12,7 +12,13 @@ trait MemberAware {
         if ($this->member === null) {
             $this->member = false;
 
-            $member = $this->get('Member') ?: $this->recall();
+            $member = $this->get('Member');
+            $recalled = false;
+
+            if (!$member) {
+                $member = $this->recall();
+                $recalled = (bool) $member;
+            }
 
             if ($member) {
                 $current = @$member['original_user'] ? model('Member')->get($member['id']) : model('Member')->queryById($member['id']);
@@ -21,6 +27,10 @@ trait MemberAware {
                     $current['original_user'] = @$member['original_user'];
 
                     $this->member = $current;
+
+                    if ($recalled) {
+                        $this->regenerate();
+                    }
 
                     $this->set('Member', $current);
                 } else {

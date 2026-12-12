@@ -14,4 +14,6 @@ return [
 
     'safe-point' => 30,
 
+    'timeout' => 10,
+
 ];

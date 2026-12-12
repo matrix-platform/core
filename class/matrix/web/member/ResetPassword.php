@@ -6,14 +6,16 @@ use matrix\web\Controller;
 
 class ResetPassword extends Controller {
 
+    use VerificationCode;
+
     public function available() {
         return ($this->method() === 'POST' && $this->name() === $this->path());
     }
 
     protected function process($form) {
-        $forgot = $this->get('Forgot');
+        $forgot = $this->verifyCode('Forgot', @$form['code']);
 
-        if (!$forgot || $forgot['code'] !== @$form['code']) {
+        if (!$forgot || empty($forgot['member_id'])) {
             return ['error' => 'error.verification-code-not-matched'];
         }
 

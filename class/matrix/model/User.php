@@ -8,6 +8,8 @@ use matrix\utility\Func;
 
 class User extends Model {
 
+    use AuthTokenRevocation;
+
     public function queryById($id) {
         return $this->queryValidUser(['id' => $id]);
     }
@@ -43,6 +45,10 @@ class User extends Model {
 
         if (@$encrypt) {
             $curr['password'] = Func::hash_password($curr);
+
+            if ($type === self::UPDATE) {
+                $this->revokeAuthTokens($prev['id'], 1);
+            }
         }
 
         return $curr;

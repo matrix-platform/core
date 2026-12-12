@@ -51,6 +51,7 @@ return new class() extends matrix\web\UserController {
             return ['error' => 'error.password-failed'];
         }
 
+        $this->regenerate();
         $this->set('User', $user);
 
         model('UserLog')->insert(['user_id' => $user['id'], 'type' => 3]);

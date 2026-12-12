@@ -14,6 +14,18 @@ if ($data['path'] === $file) {
     $type = mime_content_type($path);
 }
 
+$inline = preg_match('/^(image\/(?!svg)|video\/|audio\/|application\/pdf$|text\/plain$)/', $type);
+
+$headers = [
+    'Accept-Ranges' => 'bytes',
+    'Content-Type' => $type,
+    'X-Content-Type-Options' => 'nosniff',
+];
+
+if ($type !== 'application/pdf') {
+    $headers['Content-Security-Policy'] = 'sandbox';
+}
+
 if (preg_match("/^bytes=([\d]+)-([\d]*)$/", @$_SERVER['HTTP_RANGE'], $matches)) {
     $begin = intval($matches[1]);
     $end = $matches[2] ? intval($matches[2]) : ($begin + (1024 * 1024) - 1);
@@ -34,15 +46,13 @@ if (preg_match("/^bytes=([\d]+)-([\d]*)$/", @$_SERVER['HTTP_RANGE'], $matches)) 
 
     fclose($handle);
 
-    $controller->response()->status(206)->headers([
+    $controller->response()->status(206)->headers($headers + [
         'Content-Range' => "bytes {$begin}-{$end}/{$size}",
         'Content-Length' => $length,
     ]);
 } else {
-    $controller->response()->file($path)->headers([
-        'Accept-Ranges' => 'bytes',
-        'Content-Disposition' => 'inline;filename="' . addslashes($data['name']) . '"',
+    $controller->response()->file($path)->headers($headers + [
+        'Content-Disposition' => ($inline ? 'inline' : 'attachment') . ';filename="' . addslashes($data['name']) . '"',
         'Content-Length' => $size,
-        'Content-Type' => $type,
     ]);
 }

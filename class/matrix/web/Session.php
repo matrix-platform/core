@@ -8,6 +8,12 @@ trait Session {
         return $this->initSession() ? @$_SESSION[$name] : null;
     }
 
+    protected function regenerate() {
+        if ($this->initSession(true)) {
+            session_regenerate_id(true);
+        }
+    }
+
     protected function remove($name) {
         if ($this->initSession() && key_exists($name, $_SESSION)) {
             unset($_SESSION[$name]);
@@ -28,17 +34,15 @@ trait Session {
         $exists = key_exists('matrix', $_COOKIE);
 
         if ($exists || $force) {
-            if (!$exists) {
-                $params = ['httponly' => true, 'path' => APP_PATH];
+            $params = ['httponly' => true, 'path' => APP_PATH];
 
-                if (defined('HTTPS')) {
-                    $params['samesite'] = 'none';
-                    $params['secure'] = true;
-                }
-
-                session_set_cookie_params($params);
+            if (defined('HTTPS')) {
+                $params['samesite'] = 'none';
+                $params['secure'] = true;
             }
 
+            ini_set('session.use_strict_mode', '1');
+            session_set_cookie_params($params);
             session_name('matrix');
 
             return session_start();

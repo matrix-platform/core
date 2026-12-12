@@ -7,7 +7,10 @@ use Monolog\Handler\FirePHPHandler;
 use Monolog\Handler\RotatingFileHandler;
 use Monolog\Logger;
 use Twig\Environment;
+use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
+use Twig\Sandbox\SecurityPolicy;
+use Twig\Sandbox\SecurityPolicyInterface;
 
 function base64_urldecode($data) {
     return base64_decode(str_replace(['-', '_'], ['+', '/'], $data));
@@ -29,10 +32,10 @@ function create_folder($path) {
     if (!is_dir($path)) {
         create_folder(dirname($path));
 
-        $origin = umask(0);
+        $mode = cfg('system.folder-mode') ?: '0777';
 
-        mkdir($path, 0777);
-        umask($origin);
+        mkdir($path, 0700);
+        chmod($path, is_string($mode) ? octdec($mode) : intval($mode));
     }
 
     return $path;
@@ -115,13 +118,62 @@ function get_image_url($image, $width = 0, $height = 0) {
 }
 
 function get_url($path) {
-    if (defined('BASE_URL')) {
+    if (defined('BASE_URL') && BASE_URL) {
         return BASE_URL . $path;
     } else {
         $protocol = defined('HTTPS') ? 'https' : 'http';
 
         return "{$protocol}://{$_SERVER['HTTP_HOST']}{$path}";
     }
+}
+
+function ip_matches($ip, $ranges) {
+    $address = is_string($ip) ? @inet_pton($ip) : false;
+
+    if ($address === false) {
+        return false;
+    }
+
+    $length = strlen($address);
+
+    foreach ((array) $ranges as $range) {
+        $parts = explode('/', $range, 2);
+        $subnet = @inet_pton($parts[0]);
+
+        if ($subnet === false || strlen($subnet) !== $length) {
+            continue;
+        }
+
+        if (isset($parts[1])) {
+            if (!ctype_digit($parts[1]) || $parts[1] > $length * 8) {
+                continue;
+            }
+
+            $bits = intval($parts[1]);
+        } else {
+            $bits = $length * 8;
+        }
+
+        $bytes = intdiv($bits, 8);
+
+        if (substr($address, 0, $bytes) !== substr($subnet, 0, $bytes)) {
+            continue;
+        }
+
+        $rest = $bits % 8;
+
+        if ($rest) {
+            $mask = (0xff << (8 - $rest)) & 0xff;
+
+            if ((ord($address[$bytes]) & $mask) !== (ord($subnet[$bytes]) & $mask)) {
+                continue;
+            }
+        }
+
+        return true;
+    }
+
+    return false;
 }
 
 function i18n($token, $default = null) {
@@ -175,6 +227,10 @@ function load_data($name) {
 }
 
 function load_file_data($path) {
+    if (is_string($path) && preg_match('/(^|\/)\.\.(\/|$)|^\/|[\\\\\x00]/', $path)) {
+        return null;
+    }
+
     $file = get_data_file("files/{$path}", false);
 
     if (is_file($file)) {
@@ -291,6 +347,8 @@ function now() {
 function render($template, $data) {
     $twig = new Environment(new ArrayLoader(['template' => $template]));
 
+    $twig->addExtension(twig_sandbox(true));
+
     return $twig->render('template', $data);
 }
 
@@ -343,6 +401,14 @@ function routing($path, $method) {
     return null;
 }
 
+function safe_path($path, $fallback) {
+    if (is_string($path) && preg_match('/^\/(?![\/\\\\])[^\x00-\x20\x7f\\\\]*$/', $path)) {
+        return $path;
+    }
+
+    return $fallback;
+}
+
 function set_cfg($token, $value = null) {
     list($name, $key) = preg_split('/\./', $token, 2);
 
@@ -391,6 +457,49 @@ function today() {
     }
 
     return $today;
+}
+
+function twig_sandbox($sandboxed) {
+    $tags = ['apply', 'autoescape', 'for', 'if', 'set', 'verbatim', 'with'];
+
+    $filters = [
+        'abs', 'batch', 'capitalize', 'column', 'convert_encoding', 'date', 'date_modify', 'default', 'e', 'escape',
+        'first', 'format', 'join', 'json_encode', 'keys', 'last', 'length', 'lower', 'merge', 'nl2br',
+        'number_format', 'raw', 'replace', 'reverse', 'round', 'slice', 'split', 'striptags', 'title', 'trim',
+        'upper', 'url_encode',
+        'alt', 'base64_urldecode', 'base64_urlencode', 'chinese', 'file', 'img', 'url', 'youtube',
+    ];
+
+    $functions = [
+        'cycle', 'date', 'max', 'min', 'random', 'range',
+        'build', 'i18n', 'label', 'string', 'style', 't', 'tm', 'version',
+    ];
+
+    $policy = new class(new SecurityPolicy($tags, $filters, [], [], $functions)) implements SecurityPolicyInterface {
+
+        private $delegate;
+
+        public function __construct($delegate) {
+            $this->delegate = $delegate;
+        }
+
+        public function checkMethodAllowed($obj, $method): void {
+            if (strtolower($method) !== '__tostring') {
+                $this->delegate->checkMethodAllowed($obj, $method);
+            }
+        }
+
+        public function checkPropertyAllowed($obj, $property): void {
+            $this->delegate->checkPropertyAllowed($obj, $property);
+        }
+
+        public function checkSecurity($tags, $filters, $functions): void {
+            $this->delegate->checkSecurity($tags, $filters, $functions);
+        }
+
+    };
+
+    return new SandboxExtension($policy, $sandboxed);
 }
 
 function union_resource($path) {

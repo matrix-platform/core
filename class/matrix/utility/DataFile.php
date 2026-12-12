@@ -5,6 +5,10 @@ namespace matrix\utility;
 trait DataFile {
 
     private function getData($name, $token) {
+        if (!$this->isDataToken($token)) {
+            return false;
+        }
+
         $folder = create_folder(APP_DATA . $name);
 
         if ($folder) {
@@ -18,22 +22,33 @@ trait DataFile {
         return false;
     }
 
+    private function isDataToken($token) {
+        return is_string($token) && preg_match('/^[a-f0-9]{64}$/', $token);
+    }
+
     private function removeData($name, $token) {
+        if (!$this->isDataToken($token)) {
+            return false;
+        }
+
         $folder = create_folder(APP_DATA . $name);
 
-        unlink("{$folder}/{$token}");
+        return @unlink("{$folder}/{$token}");
     }
 
     private function saveData($name, $data) {
         $folder = create_folder(APP_DATA . $name);
 
         if ($folder) {
-            while (true) {
-                $token = sha1(uniqid('', true));
-                $file = "{$folder}/{$token}";
+            $content = json_encode($data, JSON_UNESCAPED_UNICODE);
 
-                if (!file_exists($file)) {
-                    file_put_contents($file, json_encode($data, JSON_UNESCAPED_UNICODE));
+            while (true) {
+                $token = bin2hex(random_bytes(32));
+                $handle = @fopen("{$folder}/{$token}", 'x');
+
+                if ($handle) {
+                    fwrite($handle, $content);
+                    fclose($handle);
 
                     return $token;
                 }

@@ -6,7 +6,7 @@ trait Line {
 
     public function getLineAuthUrl($path = 'member/line-login') {
         $line = load_cfg('line');
-        $state = sha1(time());
+        $state = bin2hex(random_bytes(16));
 
         $this->set('LINE_LOGIN_STATE', $state);
 

@@ -45,33 +45,32 @@ class Login extends Controller {
         $member = $this->queryMember($form);
 
         if (!$member) {
-            return ['error' => 'error.member-not-found'];
+            $this->simulatePasswordCheck(@$form['password']);
+
+            return ['view' => 'login-failed.php', 'error' => 'error.login-failed', 'member_id' => 0];
         }
 
         if ($this->isLocked(table('MemberLog'), ['member_id' => $member['id']], 'member')) {
+            $this->simulatePasswordCheck(@$form['password']);
+
             return ['error' => 'error.login-failed'];
+        }
+
+        if (!Func::verify_password($member, $form['password'])) {
+            return [
+                'view' => 'login-failed.php',
+                'error' => 'error.login-failed',
+                'member_id' => $member['id'],
+            ];
         }
 
         if ($member['disabled']) {
             return $this->memberDisabled($member);
         }
 
-        if (!Func::verify_password($member, $form['password'])) {
-            return [
-                'view' => 'login-failed.php',
-                'error' => 'error.password-not-matched',
-                'member_id' => $member['id'],
-            ];
-        }
+        $token = bin2hex(random_bytes(32));
 
-        $model = model('AuthToken');
-        $token = sha1(uniqid('', true));
-
-        while ($model->count(['token' => $token])) {
-            $token = sha1(uniqid('', true));
-        }
-
-        $model->insert([
+        model('AuthToken')->insert([
             'token' => $token,
             'type' => 2,
             'target_id' => $member['id'],

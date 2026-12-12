@@ -22,17 +22,21 @@ class Login extends Controller {
         $member = $this->queryMember($form);
 
         if (!$member) {
-            return ['error' => 'error.member-not-found'];
+            $this->simulatePasswordCheck(@$form['password']);
+
+            return ['view' => 'login-failed.php', 'error' => 'error.login-failed', 'member_id' => 0];
         }
 
         if ($this->isLocked(table('MemberLog'), ['member_id' => $member['id']], 'member')) {
+            $this->simulatePasswordCheck(@$form['password']);
+
             return ['error' => 'error.login-failed'];
         }
 
         if (!Func::verify_password($member, @$form['password'])) {
             return [
                 'view' => 'login-failed.php',
-                'error' => 'error.password-not-matched',
+                'error' => 'error.login-failed',
                 'member_id' => $member['id'],
             ];
         }
@@ -41,6 +45,7 @@ class Login extends Controller {
             return ['error' => 'error.member-disabled'];
         }
 
+        $this->regenerate();
         $this->set('Member', $member);
 
         model('MemberLog')->insert(['member_id' => $member['id'], 'type' => 1]);

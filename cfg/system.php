@@ -18,7 +18,11 @@ return [
 
     'event-secret-timeout' => 10000,
 
+    'folder-mode' => '0777',
+
     'image-optimization' => true,
+
+    'image-sizes' => [160, 320, 480, 640, 800, 960, 1280, 1600, 1920],
 
     'languages' => 'en|tw',
 

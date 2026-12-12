@@ -6,6 +6,23 @@ use Mhor\MediaInfo\MediaInfo;
 
 class Attachment {
 
+    private static $extensions = [
+        'application/pdf' => 'pdf',
+        'audio/mp4' => 'm4a',
+        'audio/mpeg' => 'mp3',
+        'audio/ogg' => 'ogg',
+        'audio/wav' => 'wav',
+        'audio/x-m4a' => 'm4a',
+        'audio/x-wav' => 'wav',
+        'image/gif' => 'gif',
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'video/mp4' => 'mp4',
+        'video/quicktime' => 'mov',
+        'video/webm' => 'webm',
+    ];
+
     private static $files = [];
 
     public static function cleanup() {
@@ -17,6 +34,10 @@ class Attachment {
     }
 
     public static function from($filename, $content, $description, $privilege = 0) {
+        if (!is_string($content)) {
+            return null;
+        }
+
         $folder = $privilege ? (PRIV_FILES_HOME . 'p') : FILES_HOME;
 
         if (preg_match('/^data:/', $content)) {
@@ -30,7 +51,10 @@ class Attachment {
             stream_copy_to_stream($raw, $handle);
             fclose($handle);
             fclose($raw);
-        } else if (file_exists($content)) {
+        } else if (is_uploaded_file($content)) {
+            $file = tempnam(create_folder($folder . date('Ymd')), '');
+            move_uploaded_file($content, $file);
+        } else if (PHP_SAPI === 'cli' && is_file($content)) {
             $file = tempnam(create_folder($folder . date('Ymd')), '');
             rename($content, $file);
         } else {
@@ -38,6 +62,16 @@ class Attachment {
         }
 
         chmod($file, 0644);
+
+        if (strtolower(pathinfo($filename, PATHINFO_EXTENSION)) !== 'svg') {
+            $extension = @self::$extensions[mime_content_type($file)];
+
+            if ($extension) {
+                rename($file, "{$file}.{$extension}");
+
+                $file = "{$file}.{$extension}";
+            }
+        }
 
         $instance = new Attachment($filename, $file, $description, $privilege);
 

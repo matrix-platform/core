@@ -14,6 +14,12 @@ return new class() {
         return $this->{$args['method']}($args);
     }
 
+    private function fetch($args, $url, $http = []) {
+        $http['timeout'] = @$args['timeout'] ?: 10;
+
+        return file_get_contents($url, false, stream_context_create(['http' => $http]));
+    }
+
     private function log($args, $response) {
         model('SmsLog')->insert([
             'receiver' => $args['receiver'],
@@ -38,7 +44,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = 1;
         } else {
-            $response = intval(file_get_contents(render($args['url'], $args)));
+            $response = intval($this->fetch($args, render($args['url'], $args)));
         }
 
         if ($response === 1) {
@@ -70,7 +76,7 @@ return new class() {
             ],
         ];
 
-        $response = file_get_contents($args['url'], false, stream_context_create($context));
+        $response = $this->fetch($args, $args['url'], $context['http']);
         $credit = intval(strtok($response, ','));
 
         if ($credit > 0) {
@@ -90,7 +96,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = 'statuscode=1';
         } else {
-            $response = file_get_contents(render($args['url'], $args));
+            $response = $this->fetch($args, render($args['url'], $args));
         }
 
         if (preg_match('/statuscode=(\d+)/', $response, $matches) && $matches[1] < 5) {
@@ -110,7 +116,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = '{"STATUS":"1_OK"}';
         } else {
-            $response = file_get_contents(render($args['url'], $args));
+            $response = $this->fetch($args, render($args['url'], $args));
         }
 
         $result = json_decode($response, true);
@@ -138,7 +144,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = '{"stats":true,"error_code":"000","error_msg":"0|1|99999"}';
         } else {
-            $response = file_get_contents(render($args['url'], $args));
+            $response = $this->fetch($args, render($args['url'], $args));
         }
 
         $result = json_decode($response, true);
@@ -149,7 +155,7 @@ return new class() {
             $tokens = preg_split('/\|/', $result['error_msg']);
 
             if ($tokens[2] < $args['safe-point']) {
-                $this->notify($matches[1], $args['safe-point']);
+                $this->notify($tokens[2], $args['safe-point']);
             }
 
             return true;

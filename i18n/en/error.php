@@ -18,6 +18,8 @@ return [
 
     'invalid-google-access-token' => 'Login Failed',
 
+    'invalid-google-state' => 'Invalid State',
+
     'invalid-line-access-token' => 'Login Failed',
 
     'invalid-line-profile' => 'Invalid Profile',
@@ -28,7 +30,7 @@ return [
 
     'invalid-password' => 'Invalid Password',
 
-    'login-failed' => 'Login Failed',
+    'login-failed' => 'Incorrect username or password, or too many attempts. Please try again later.',
 
     'member-disabled' => 'Member Disabled',
 

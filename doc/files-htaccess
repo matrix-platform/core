@@ -1,0 +1,7 @@
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+
+    <FilesMatch "(^[^.]+|\.(?i:svgz?|html?|xhtml|xml))$">
+        Header always set Content-Security-Policy "sandbox"
+    </FilesMatch>
+</IfModule>

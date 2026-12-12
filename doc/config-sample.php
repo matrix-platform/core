@@ -10,3 +10,6 @@ const DB_USER = 'sample';
 const DB_PASSWORD = null;
 
 const PACKAGES = [];
+
+const BASE_URL = null;
+const TRUSTED_PROXIES = [];

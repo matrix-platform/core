@@ -21,6 +21,7 @@ return new class() extends matrix\web\backend\Controller {
 
         $vendor['original_user'] = USER_ID;
 
+        $this->regenerate();
         $this->set('Vendor', $vendor);
 
         //--

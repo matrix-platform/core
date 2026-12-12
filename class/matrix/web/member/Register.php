@@ -7,14 +7,16 @@ use matrix\web\Controller;
 
 class Register extends Controller {
 
+    use VerificationCode;
+
     public function available() {
         return ($this->method() === 'POST' && $this->name() === $this->path());
     }
 
     protected function process($form) {
-        $register = $this->get('Register');
+        $register = $this->verifyCode('Register', @$form['code']);
 
-        if (!$register || $register['code'] !== @$form['code']) {
+        if (!$register) {
             return ['error' => 'error.verification-code-not-matched'];
         }
 

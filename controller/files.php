@@ -16,7 +16,7 @@ return new class() extends matrix\web\Controller {
 
     protected function process($form) {
         $file = implode('/', $this->args());
-        $data = load_file_data(preg_replace('/^([\w\/]+).*$/', '$1', $file));
+        $data = load_file_data($file) ?: load_file_data(preg_replace('/(\.\d+)?\.(gif|jpeg|png|webp)$/', '', $file));
 
         if ($data) {
             switch ($data['privilege']) {

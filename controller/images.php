@@ -21,13 +21,31 @@ return new class() extends matrix\web\Controller {
         $file = base64_urldecode($path);
 
         if (cfg('system.image-optimization')) {
-            $width = array_shift($args);
-            $height = array_shift($args);
+            $width = $this->snap(intval(array_shift($args)));
+            $height = $this->snap(intval(array_shift($args)));
 
-            $file = Func::optimize_image($file, intval($width), intval($height));
+            $file = Func::optimize_image($file, $width, $height);
         }
 
         return ['view' => '302.php', 'path' => APP_PATH . 'files/' . $file];
+    }
+
+    private function snap($size) {
+        $sizes = cfg('system.image-sizes');
+
+        if ($size <= 0 || !$sizes) {
+            return max($size, 0);
+        }
+
+        sort($sizes);
+
+        foreach ($sizes as $value) {
+            if ($size <= $value) {
+                return $value;
+            }
+        }
+
+        return end($sizes);
     }
 
 };

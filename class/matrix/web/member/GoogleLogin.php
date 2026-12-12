@@ -15,6 +15,14 @@ class GoogleLogin extends Controller {
     }
 
     protected function process($form) {
+        $state = $this->get('GOOGLE_LOGIN_STATE');
+
+        $this->remove('GOOGLE_LOGIN_STATE');
+
+        if (!is_string($state) || !is_string(@$form['state']) || !hash_equals($state, $form['state'])) {
+            return ['error' => 'error.invalid-google-state'];
+        }
+
         $client = new Client();
         $client->setAuthConfig(APP_DATA . $this->config());
         $client->setRedirectUri(get_url(APP_ROOT . substr($this->path(), 1)));

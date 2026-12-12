@@ -21,6 +21,7 @@ class Logout extends Controller {
 
             $this->forget();
             $this->remove('Member');
+            $this->regenerate();
         }
 
         return ['success' => true, 'type' => 'reload'];

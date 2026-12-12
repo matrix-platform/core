@@ -25,7 +25,7 @@ class ForgotForm extends Controller {
 
         return [
             'success' => true,
-            'member' => $time ? model('Member')->get($forgot['member_id']) : null,
+            'member' => $time ? ['mobile' => @$forgot['mobile']] : null,
             'time' => $time,
         ];
     }

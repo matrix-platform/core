@@ -15,7 +15,9 @@ class LineLogin extends Controller {
     protected function process($form) {
         $state = $this->get('LINE_LOGIN_STATE');
 
-        if (!$state || $state !== @$form['state']) {
+        $this->remove('LINE_LOGIN_STATE');
+
+        if (!is_string($state) || !is_string(@$form['state']) || !hash_equals($state, $form['state'])) {
             return ['error' => 'error.invalid-line-state'];
         }
 

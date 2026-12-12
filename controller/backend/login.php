@@ -20,7 +20,8 @@ return new class() extends matrix\web\Controller {
 
     protected function process($form) {
         $args = $this->args();
-        $path = $args ? base64_urldecode($args[0]) : (APP_ROOT . (cfg('backend.folder') ?: 'backend') . '/');
+        $default = APP_ROOT . (cfg('backend.folder') ?: 'backend') . '/';
+        $path = $args ? safe_path(base64_urldecode($args[0]), $default) : $default;
 
         $result = ['success' => true, 'path' => $path];
 

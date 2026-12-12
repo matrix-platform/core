@@ -7,6 +7,8 @@ use matrix\web\Controller;
 
 class RegisterSms extends Controller {
 
+    use VerificationCode;
+
     public function available() {
         return ($this->method() === 'POST' && $this->name() === $this->path());
     }
@@ -26,7 +28,7 @@ class RegisterSms extends Controller {
 
         $cooldown = cfg('system.sms-cooldown');
 
-        if (Func::count_sms(REMOTE_ADDR, $cooldown)) {
+        if (Func::count_sms(REMOTE_ADDR, $cooldown) || $this->isSiteSmsLimited()) {
             return ['error' => 'error.retry-sms-later'];
         }
 
@@ -36,15 +38,19 @@ class RegisterSms extends Controller {
             return ['error' => 'error.mobile-required'];
         }
 
-        if (!$this->validateMobile($mobile)) {
+        if (!is_string($mobile) || !$this->validateMobile($mobile)) {
             return ['error' => 'error.invalid-mobile'];
+        }
+
+        if ($this->isMobileSmsLimited($mobile)) {
+            return ['error' => 'error.retry-sms-later'];
         }
 
         if ($this->mobileExists($mobile)) {
             return ['error' => 'error.mobile-exists'];
         }
 
-        $code = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
+        $code = $this->createVerificationCode();
 
         if ($this->sendSms($mobile, $code) !== true) {
             return ['error' => 'error.sms-failed'];

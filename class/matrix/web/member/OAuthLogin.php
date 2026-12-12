@@ -26,6 +26,7 @@ trait OAuthLogin {
 
         //--
 
+        $this->regenerate();
         $this->set('Member', $member);
 
         model('MemberLog')->insert(['member_id' => $member['id'], 'type' => 1]);
@@ -35,7 +36,7 @@ trait OAuthLogin {
         return [
             'success' => true,
             'view' => '302.php',
-            'path' => $this->get('RETURN_PATH') ?: APP_ROOT,
+            'path' => safe_path($this->get('RETURN_PATH'), APP_ROOT),
         ];
     }
 

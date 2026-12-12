@@ -25,7 +25,7 @@ class RegisterForm extends Controller {
 
         return [
             'success' => true,
-            'register' => $time ? $register : null,
+            'register' => $time ? array_diff_key($register, ['code' => true, 'failures' => true]) : null,
             'time' => $time,
         ];
     }

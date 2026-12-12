@@ -6,6 +6,8 @@ use matrix\utility\Func;
 
 trait CommonMember {
 
+    use AuthTokenRevocation;
+
     public function queryById($id) {
         return $this->queryValidMember(['id' => $id]);
     }
@@ -38,6 +40,10 @@ trait CommonMember {
 
         if (@$encrypt) {
             $curr['password'] = Func::hash_password($curr);
+
+            if ($type === self::UPDATE) {
+                $this->revokeAuthTokens($prev['id'], ($this instanceof Vendor) ? 3 : 2);
+            }
         }
 
         return $curr;

@@ -18,6 +18,8 @@ return [
 
     'invalid-google-access-token' => '登入失敗',
 
+    'invalid-google-state' => '狀態錯誤',
+
     'invalid-line-access-token' => '登入失敗',
 
     'invalid-line-profile' => '帳號錯誤',
@@ -28,7 +30,7 @@ return [
 
     'invalid-password' => '無效的密碼格式',
 
-    'login-failed' => '登入失敗',
+    'login-failed' => '帳號或密碼錯誤，或嘗試次數過多，請稍後再試',
 
     'member-disabled' => '帳號已停用',
 

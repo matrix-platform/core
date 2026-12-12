@@ -4,7 +4,7 @@ namespace matrix\web\api;
 
 trait MemberAware {
 
-    use BearerAware;
+    use AuthTokenAware;
 
     private $member;
     private $token;
@@ -13,14 +13,14 @@ trait MemberAware {
         if ($this->member === null) {
             $this->member = false;
 
-            $token = model('AuthToken')->find(['token' => $this->bearer(), 'type' => 2]);
-            $member = !$token || $token['expire_time'] ? null : model('Member')->queryById($token['target_id']);
+            $token = $this->findAuthToken(2);
+            $member = $token ? model('Member')->queryById($token['target_id']) : null;
 
             if ($member) {
                 $member['token'] = $token['token'];
 
                 $this->member = $member;
-                $this->token = model('AuthToken')->update($token);
+                $this->token = $token;
             }
         }
 
