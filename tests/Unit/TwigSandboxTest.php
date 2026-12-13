@@ -69,9 +69,9 @@ class TwigSandboxTest extends TestCase {
             ['{{ total|number_format(2) }} {{ "2026-12-09"|date("Y/m/d") }} {{ "2026-12-09"|date_modify("+1 day")|date("md") }}', ['total' => 1234.5], '1,234.50 2026/12/09 1210'],
             ['{{ "%s-%05.1f"|format("a", 3.14159) }} {{ (-3)|abs }} {{ 2.6|round }} {{ "abc"|reverse }} {{ "abcdef"|slice(1, 2) }}', [], 'a-003.1 3 3 cba bc'],
             ['{{ list|join(",") }} {{ list|first }} {{ list|last }} {{ list|length }} {{ list|keys|join }} {{ list|merge([4])|join }}', ['list' => [1, 2, 3]], '1,2,3 1 3 3 012 1234'],
-            ['{{ rows|column("n")|join }} {{ [1,2,3]|batch(2)|length }} {{ "a,b"|split(",")|join("|") }}', ['rows' => [['n' => 'x'], ['n' => 'y']]], 'xy 2 a|b'],
+            ['{{ [1,2,3]|batch(2)|length }} {{ "a,b"|split(",")|join("|") }}', [], '2 a|b'],
             ['{{ " hi "|trim|capitalize }} {{ "HELLO world"|lower|title }} {{ "<b>x</b>"|striptags }} {{ "a\nb"|nl2br }}', [], 'Hi Hello World x a<br />' . "\n" . 'b'],
-            ['{{ missing|default("dflt") }} {{ "a"|e }} {{ "a"|escape("js") }} {{ "x"|replace({x: "y"}) }} {{ {a: 1}|json_encode|raw }}', [], 'dflt a a y {"a":1}'],
+            ['{{ missing|default("dflt") }} {{ "a"|e }} {{ "a"|escape("js") }} {{ "x"|replace({x: "y"}) }}', [], 'dflt a a y'],
             ['{{ max(1, 5) }} {{ min([3, 2]) }} {{ range(1, 3)|join }} {{ cycle(["a", "b"], 1) }} {{ random([7]) }} {{ date("2026-01-02")|date("Y") }}', [], '5 2 123 b 7 2026'],
             ['{{ "é"|convert_encoding("ISO-8859-1", "UTF-8")|length }}', [], '1'],
             ['x={{ o }} {{ o|upper }} {{ m }}', ['o' => new TwigSandboxSecret(), 'm' => new Markup('<b>m</b>', 'UTF-8')], 'x=STR STR <b>m</b>'],
@@ -131,7 +131,7 @@ class TwigSandboxTest extends TestCase {
     public function testObjectMethodsAndPropertiesAreBlocked() {
         $data = ['o' => new TwigSandboxSecret(), 'd' => new DateTime('2026-05-01')];
 
-        foreach (['{{ o.secret() }}', '{{ o.getSecret }}', '{{ o.secret }}', '{{ d.format("Y") }}', '{{ d.timezone }}', '{% for k in o.secret %}{% endfor %}'] as $template) {
+        foreach (['{{ o.secret() }}', '{{ o.getSecret }}', '{{ o.secret }}', '{{ d.format("Y") }}', '{{ d.timezone }}', '{% for k in o.secret %}{% endfor %}', '{{ [o]|column("secret")|join }}', '{{ o|json_encode|raw }}', '{{ {a: 1}|json_encode }}', '{{ [{n: 1}]|column("n")|join }}'] as $template) {
             $this->assertInstanceOf(SecurityError::class, $this->blocked($template, $data), $template);
         }
 
@@ -187,6 +187,8 @@ class TwigSandboxTest extends TestCase {
             'nested template_from_string' => ['logo' => '{{ include(template_from_string("{{ constant(\'PHP_EOL\') }}")) }}'],
             'controller method' => ['logo' => '{{ controller.secret() }}'],
             'controller property' => ['logo' => '{{ controller.secret }}'],
+            'controller column' => ['logo' => '{{ [controller]|column("secret")|join }}'],
+            'controller json_encode' => ['logo' => '{{ controller|json_encode|raw }}'],
             'trusted after sandbox' => ['logo' => 'L', 'code' => '{{ constant("PHP_EOL")|length }}{{ controller.secret() }}'],
         ]);
 
@@ -195,7 +197,7 @@ class TwigSandboxTest extends TestCase {
         $this->assertSame('[http://shop.example.com/x a?b][]', $results['custom filters']);
         $this->assertSame('[L][1S3CRET]', $results['trusted after sandbox']);
 
-        foreach (['cfg', 'query', 'file function', 'blocks', 'constant', 'filter system', 'nested template_from_string', 'controller method', 'controller property'] as $label) {
+        foreach (['cfg', 'query', 'file function', 'blocks', 'constant', 'filter system', 'nested template_from_string', 'controller method', 'controller property', 'controller column', 'controller json_encode'] as $label) {
             $this->assertSame('SecurityError', $results[$label], $label);
         }
     }

@@ -507,8 +507,8 @@ function twig_sandbox($sandboxed) {
     $tags = ['apply', 'autoescape', 'for', 'if', 'set', 'verbatim', 'with'];
 
     $filters = [
-        'abs', 'batch', 'capitalize', 'column', 'convert_encoding', 'date', 'date_modify', 'default', 'e', 'escape',
-        'first', 'format', 'join', 'json_encode', 'keys', 'last', 'length', 'lower', 'merge', 'nl2br',
+        'abs', 'batch', 'capitalize', 'convert_encoding', 'date', 'date_modify', 'default', 'e', 'escape',
+        'first', 'format', 'join', 'keys', 'last', 'length', 'lower', 'merge', 'nl2br',
         'number_format', 'raw', 'replace', 'reverse', 'round', 'slice', 'split', 'striptags', 'title', 'trim',
         'upper', 'url_encode',
         'alt', 'base64_urldecode', 'base64_urlencode', 'chinese', 'file', 'img', 'url', 'youtube',
