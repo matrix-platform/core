@@ -27,6 +27,14 @@ class FileSystemTest extends TestCase {
         return APP_DATA . 'fs-' . bin2hex(random_bytes(4));
     }
 
+    private static function override($data) {
+        if (!is_dir(APP_DATA . 'cfg')) {
+            mkdir(APP_DATA . 'cfg', 0700, true);
+        }
+
+        file_put_contents(APP_DATA . 'cfg/system', json_encode($data));
+    }
+
     private static function snap($size) {
         $controller = require APP_HOME . 'controller/images.php';
         $method = new ReflectionMethod($controller, 'snap');
@@ -209,7 +217,54 @@ class FileSystemTest extends TestCase {
     }
 
     public function testDefaultImageSizesConfig() {
-        $this->assertSame([160, 320, 480, 640, 800, 960, 1280, 1600, 1920], cfg('system.image-sizes'));
+        $this->assertSame('160|320|480|640|800|960|1280|1600|1920', cfg('system.image-sizes'));
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testImageSizesOverrideReplacesWholeList() {
+        self::override(['image-sizes' => '200|100']);
+
+        $this->assertSame('200|100', cfg('system.image-sizes'));
+        $this->assertSame(100, self::snap(1));
+        $this->assertSame(200, self::snap(101));
+        $this->assertSame(200, self::snap(5000));
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testImageSizesOverrideWithEmptyStringDisablesSnapping() {
+        self::override(['image-sizes' => '']);
+
+        $this->assertSame(637, self::snap(637));
+        $this->assertSame(5000, self::snap(5000));
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testImageSizesOverrideWithArrayReplacesWholeList() {
+        self::override(['image-sizes' => [300, 100]]);
+
+        $this->assertSame([300, 100], cfg('system.image-sizes'));
+        $this->assertSame(100, self::snap(1));
+        $this->assertSame(300, self::snap(101));
+        $this->assertSame(300, self::snap(5000));
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testImageSizesOverrideWithEmptyArrayDisablesSnapping() {
+        self::override(['image-sizes' => []]);
+
+        $this->assertSame(637, self::snap(637));
     }
 
     /**

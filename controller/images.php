@@ -33,6 +33,12 @@ return new class() extends matrix\web\Controller {
     private function snap($size) {
         $sizes = cfg('system.image-sizes');
 
+        if (is_string($sizes)) {
+            $sizes = preg_split('/\|/', $sizes, 0, PREG_SPLIT_NO_EMPTY);
+        }
+
+        $sizes = array_map('intval', $sizes ?: []);
+
         if ($size <= 0 || !$sizes) {
             return max($size, 0);
         }

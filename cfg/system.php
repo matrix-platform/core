@@ -22,7 +22,7 @@ return [
 
     'image-optimization' => true,
 
-    'image-sizes' => [160, 320, 480, 640, 800, 960, 1280, 1600, 1920],
+    'image-sizes' => '160|320|480|640|800|960|1280|1600|1920',
 
     'languages' => 'en|tw',
 
