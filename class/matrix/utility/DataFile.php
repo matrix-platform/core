@@ -23,7 +23,7 @@ trait DataFile {
     }
 
     private function isDataToken($token) {
-        return is_string($token) && preg_match('/^[a-f0-9]{64}$/', $token);
+        return is_string($token) && preg_match('/^[a-f0-9]{64}$/D', $token);
     }
 
     private function removeData($name, $token) {

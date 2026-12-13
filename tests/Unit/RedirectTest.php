@@ -85,6 +85,7 @@ class RedirectTest extends TestCase {
             'backslash inside path' => ['/a\\b'],
             'tab between slashes' => ["/\t/evil.com"],
             'newline between slashes' => ["/\n/evil.com"],
+            'trailing newline' => ["/member\n"],
             'carriage return between slashes' => ["/\r/evil.com"],
             'leading tab' => ["\t//evil.com"],
             'leading space' => [' /x'],

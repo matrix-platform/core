@@ -446,7 +446,7 @@ function routing($path, $method) {
 }
 
 function safe_path($path, $fallback) {
-    if (is_string($path) && preg_match('/^\/(?![\/\\\\])[^\x00-\x20\x7f\\\\]*$/', $path)) {
+    if (is_string($path) && preg_match('/^\/(?![\/\\\\])[^\x00-\x20\x7f\\\\]*$/D', $path)) {
         return $path;
     }
 

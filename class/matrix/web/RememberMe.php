@@ -70,7 +70,7 @@ trait RememberMe {
             return null;
         }
 
-        if (is_string($token) && preg_match('/^[a-f0-9]{64}$/', $token)) {
+        if (is_string($token) && preg_match('/^[a-f0-9]{64}$/D', $token)) {
             return $token;
         }
 

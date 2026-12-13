@@ -140,7 +140,7 @@ class SmsLimitTest extends DatabaseTestCase {
         $this->assertSame(3, cfg('security.sms-mobile-hourly'));
         $this->assertSame(10, cfg('security.sms-mobile-daily'));
         $this->assertSame(10, cfg('security.sms-site-hourly'));
-        $this->assertSame('/^09\d{8}$/', cfg('frontend.mobile-pattern'));
+        $this->assertSame('/^09\d{8}$/D', cfg('frontend.mobile-pattern'));
     }
 
     public function testRegisterSmsIsSentThroughSandboxProvider() {

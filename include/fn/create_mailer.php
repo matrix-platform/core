@@ -30,6 +30,13 @@ return function ($receiver, $subject, $body, $options) {
     $mailer->CharSet = 'utf-8';
     $mailer->From = $options['sender'] ?? $options['username'];
     $mailer->FromName = $options['from'];
+
+    if (@$options['reply_to']) {
+        foreach (preg_split('/[\s;,]/', $options['reply_to'], 0, PREG_SPLIT_NO_EMPTY) as $to) {
+            $mailer->addReplyTo($to);
+        }
+    }
+
     $mailer->Subject = $subject;
     $mailer->Body = $body;
 

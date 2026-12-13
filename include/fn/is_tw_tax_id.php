@@ -1,7 +1,7 @@
 <?php //>
 
 return function ($text) {
-    if (preg_match('/^\d{8}$/', $text)) {
+    if (preg_match('/^\d{8}$/D', $text)) {
         $sum1 = 0;
         $sum2 = 0;
 
@@ -21,7 +21,7 @@ return function ($text) {
             }
         }
 
-        return ($sum1 % 10 === 0) || ($sum2 % 10 === 0);
+        return ($sum1 % 5 === 0) || ($sum2 % 5 === 0);
     }
 
     return false;

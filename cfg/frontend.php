@@ -8,9 +8,9 @@ return [
 
     'login-path' => 'login',
 
-    'mobile-pattern' => '/^09\d{8}$/',
+    'mobile-pattern' => '/^09\d{8}$/D',
 
-    'password-pattern' => '/^(?=.*\d)(?=.*[a-zA-Z]).{6,}$/',
+    'password-pattern' => '/^(?=.*\d)(?=.*[a-zA-Z]).{6,}$/D',
 
     'register-form' => null,
 
