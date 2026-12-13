@@ -26,7 +26,7 @@ if ($type !== 'application/pdf') {
     $headers['Content-Security-Policy'] = 'sandbox';
 }
 
-if (preg_match("/^bytes=([\d]+)-([\d]*)$/", @$_SERVER['HTTP_RANGE'], $matches)) {
+if (preg_match("/^bytes=([\d]+)-([\d]*)$/", $_SERVER['HTTP_RANGE'] ?? '', $matches)) {
     $begin = intval($matches[1]);
     $end = $matches[2] ? intval($matches[2]) : ($begin + (1024 * 1024) - 1);
 

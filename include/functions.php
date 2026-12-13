@@ -469,11 +469,11 @@ function table($name, $cache = true) {
     static $cloneables, $exportables;
 
     if ($cloneables === null) {
-        $cloneables = preg_split('/\|/', cfg('backend.cloneable-table'), 0, PREG_SPLIT_NO_EMPTY);
+        $cloneables = preg_split('/\|/', cfg('backend.cloneable-table') ?? '', 0, PREG_SPLIT_NO_EMPTY);
     }
 
     if ($exportables === null) {
-        $exportables = preg_split('/\|/', cfg('backend.exportable-table'), 0, PREG_SPLIT_NO_EMPTY);
+        $exportables = preg_split('/\|/', cfg('backend.exportable-table') ?? '', 0, PREG_SPLIT_NO_EMPTY);
     }
 
     $table = load_resource("table/{$name}.php", true, $cache);
@@ -572,7 +572,7 @@ function validate($value, $options) {
         return call_user_func($validation, $value, $options);
     }
 
-    foreach (preg_split('/\|/', $validation, 0, PREG_SPLIT_NO_EMPTY) as $type) {
+    foreach (preg_split('/\|/', $validation ?? '', 0, PREG_SPLIT_NO_EMPTY) as $type) {
         $validator = load_resource("include/validator/{$type}.php");
 
         if (call_user_func($validator, $value, $options) === false) {

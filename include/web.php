@@ -5,7 +5,7 @@ use Whoops\Handler\JsonResponseHandler;
 use Whoops\Handler\PrettyPageHandler;
 use Whoops\Run;
 
-if (strtolower(@$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
     define('AJAX', true);
 }
 
@@ -33,7 +33,7 @@ if (defined('TRUSTED_PROXIES') && TRUSTED_PROXIES) {
     $proxied = true;
 }
 
-if (strtolower(@$_SERVER['HTTPS']) === 'on' || ($proxied && strtolower(@$_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')) {
+if (strtolower($_SERVER['HTTPS'] ?? '') === 'on' || ($proxied && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')) {
     define('HTTPS', true);
 }
 

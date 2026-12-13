@@ -246,7 +246,7 @@ class ListController extends Controller {
             }
         }
 
-        $orders = preg_split('/[, ]/', @$form['o'], 0, PREG_SPLIT_NO_EMPTY);
+        $orders = preg_split('/[, ]/', is_string(@$form['o']) ? $form['o'] : '', 0, PREG_SPLIT_NO_EMPTY);
 
         if ($this->passive() && !$criteria && !$this->export) {
             $count = 0;

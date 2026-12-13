@@ -19,7 +19,7 @@ trait RequestHandler {
             break;
 
         case 'POST':
-            if (preg_match('/application\/json/i', @$_SERVER['CONTENT_TYPE'])) {
+            if (preg_match('/application\/json/i', $_SERVER['CONTENT_TYPE'] ?? '')) {
                 $form = array_replace($this->wrapGet(), $this->wrapJson());
             } else {
                 $form = array_replace($this->wrapGet(), $this->wrapPost());

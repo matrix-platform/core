@@ -23,8 +23,8 @@ return new class() extends matrix\cli\Controller {
         $y = 1;
 
         foreach ($this->mapping as $name => $value) {
-            $sheet->getCellByColumnAndRow(1, $y)->setValueExplicit($name, DataType::TYPE_STRING);
-            $sheet->getCellByColumnAndRow(2, $y)->setValueExplicit($value, DataType::TYPE_STRING);
+            $sheet->getCell([1, $y])->setValueExplicit($name, DataType::TYPE_STRING);
+            $sheet->getCell([2, $y])->setValueExplicit($value, DataType::TYPE_STRING);
             $y++;
         }
 

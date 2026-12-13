@@ -23,7 +23,7 @@ return new class() extends matrix\web\UserController {
 
         $host = isset($url['port']) ? "{$url['host']}:{$url['port']}" : $url['host'];
 
-        return strcasecmp($host, @$_SERVER['HTTP_HOST']) === 0;
+        return strcasecmp($host, $_SERVER['HTTP_HOST'] ?? '') === 0;
     }
 
     protected function wrap() {

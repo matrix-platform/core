@@ -22,8 +22,8 @@ return new class() extends matrix\cli\Controller {
                 $values[] = $cell->getValue();
             }
 
-            $name = trim($values[0]);
-            $text = trim($values[1]);
+            $name = trim((string) @$values[0]);
+            $text = trim((string) @$values[1]);
 
             if (!$name) {
                 continue;

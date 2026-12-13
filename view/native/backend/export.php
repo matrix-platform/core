@@ -42,7 +42,7 @@ function setValue($sheet, $x, $y, $value, $column = null) {
             }
         }
 
-        $cell = $sheet->getCellByColumnAndRow($x, $y);
+        $cell = $sheet->getCell([$x, $y]);
         $cell->setValueExplicit($value, $type);
 
         if ($url) {
@@ -53,7 +53,7 @@ function setValue($sheet, $x, $y, $value, $column = null) {
             $cell->getStyle()->getAlignment()->setWrapText(true);
         }
     } else {
-        $sheet->setCellValueByColumnAndRow($x, $y, $value);
+        $sheet->setCellValue([$x, $y], $value);
     }
 }
 
@@ -74,7 +74,7 @@ $headerStyle = [
 foreach ($columns as $name => $column) {
     setValue($sheet, $x, $y, $column->label() ?: i18n($column->i18n()));
 
-    $sheet->getCellByColumnAndRow($x, $y)->getStyle()->applyFromArray($headerStyle);
+    $sheet->getCell([$x, $y])->getStyle()->applyFromArray($headerStyle);
 
     $x++;
 }

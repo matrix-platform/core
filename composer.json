@@ -8,13 +8,14 @@
     ],
     "license": "MIT",
     "require": {
+        "php": "^7.4|^8.0",
         "filp/whoops": "^2.14",
         "intervention/image": "^2.7",
         "mhor/php-mediainfo": "^5.4",
         "monolog/monolog": "^2.8",
-        "nesbot/carbon": "^2.64",
-        "phpmailer/phpmailer": "^6.7",
-        "phpoffice/phpspreadsheet": "^1.26",
+        "nesbot/carbon": "^2.64|^3.15.2",
+        "phpmailer/phpmailer": "^7.4",
+        "phpoffice/phpspreadsheet": "^1.26|^5.10",
         "twig/string-extra": "^3.5",
         "twig/twig": "^3.5"
     }

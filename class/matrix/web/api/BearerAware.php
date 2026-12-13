@@ -8,7 +8,7 @@ trait BearerAware {
 
     public function bearer() {
         if ($this->bearer === null) {
-            preg_match("/^(Bearer )?(.*)$/", @$_SERVER['HTTP_AUTHORIZATION'], $tokens, PREG_UNMATCHED_AS_NULL);
+            preg_match("/^(Bearer )?(.*)$/", $_SERVER['HTTP_AUTHORIZATION'] ?? '', $tokens, PREG_UNMATCHED_AS_NULL);
 
             $this->bearer = $tokens[2];
         }
