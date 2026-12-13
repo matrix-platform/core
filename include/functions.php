@@ -8,6 +8,7 @@ use Monolog\Handler\RotatingFileHandler;
 use Monolog\Logger;
 use Twig\Compiler;
 use Twig\Environment;
+use Twig\Error\SyntaxError;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Node\ModuleNode;
@@ -554,6 +555,25 @@ function twig_sandbox($twig, $sandboxed) {
     $twig->addNodeVisitor(new class() implements NodeVisitorInterface {
 
         public function enterNode(Node $node, Environment $env): Node {
+            if ($node instanceof ModuleNode && count($node->getNode('traits'))) {
+                if ($env->getExtension(SandboxExtension::class)->isSandboxed()) {
+                    $error = new SecurityNotAllowedTagError('Tag "use" is not allowed.', 'use');
+
+                    $error->setSourceContext($node->getSourceContext());
+                    $error->setTemplateLine($node->getTemplateLine());
+
+                    throw $error;
+                }
+
+                foreach ($node->getNode('traits') as $trait) {
+                    $name = $trait->getNode('template')->getAttribute('value');
+
+                    if (!is_string($name) || !preg_match('/^[\w\-.\/@]+$/D', $name)) {
+                        throw new SyntaxError('Invalid template name in "use".', $trait->getTemplateLine(), $node->getSourceContext());
+                    }
+                }
+            }
+
             if ($node instanceof ModuleNode && $node->hasNode('parent')) {
                 if ($env->getExtension(SandboxExtension::class)->isSandboxed()) {
                     $error = new SecurityNotAllowedTagError('Tag "extends" is not allowed.', 'extends');

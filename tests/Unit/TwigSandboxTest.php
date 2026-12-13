@@ -8,6 +8,7 @@ use Throwable;
 use Twig\Environment;
 use Twig\Error\Error;
 use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 use Twig\Extension\StringLoaderExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Markup;
@@ -125,6 +126,8 @@ class TwigSandboxTest extends TestCase {
             '{% extends _self %}',
             '{% extends ["template"] %}',
             '{% if 1 %}{% extends "template" %}{% endif %}',
+            '{% use "template" %}',
+            '{% use "a\'.PHP_VERSION.\'" with b as c %}',
         ];
 
         foreach ($payloads as $template) {
@@ -175,6 +178,28 @@ class TwigSandboxTest extends TestCase {
                 $this->assertInstanceOf(SecurityError::class, $e);
             } catch (RuntimeError $e) {
                 $this->assertTrue(self::isUndefinedSelfMacro($e), $e->getMessage());
+            }
+        }
+    }
+
+    public function testUseTemplateNameCannotInjectCodeOutsideSandbox() {
+        $twig = new Environment(new ArrayLoader([
+            'blocks' => '{% block hi %}HI{% endblock %}',
+            'base' => 'B{% block x %}{% endblock %}',
+            'page' => '{% use "blocks" with hi as hello %}[{{ block("hello") }}]',
+        ]));
+
+        $twig->addExtension(new StringLoaderExtension());
+        twig_sandbox($twig, false);
+
+        $this->assertSame('[HI]', $twig->render('page'));
+
+        foreach (['{% use "a\'.PHP_VERSION.\'" with b as c %}', '{% use "a b" %}', '{% embed "base" %}{% use "a\'.PHP_VERSION.\'" with b as c %}{% endembed %}'] as $template) {
+            try {
+                $twig->createTemplate($template);
+                $this->fail("not rejected: {$template}");
+            } catch (SyntaxError $e) {
+                $this->assertStringStartsWith('Invalid template name in "use"', $e->getRawMessage());
             }
         }
     }
