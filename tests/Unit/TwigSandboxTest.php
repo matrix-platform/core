@@ -121,6 +121,10 @@ class TwigSandboxTest extends TestCase {
             '{% flush %}',
             '{% deprecated "x" %}',
             '{{ attribute(o, "secret") }}',
+            '{% extends "template" %}',
+            '{% extends _self %}',
+            '{% extends ["template"] %}',
+            '{% if 1 %}{% extends "template" %}{% endif %}',
         ];
 
         foreach ($payloads as $template) {
@@ -155,13 +159,15 @@ class TwigSandboxTest extends TestCase {
         ]));
 
         $twig->addExtension(new StringLoaderExtension());
-        $twig->addExtension(twig_sandbox(false));
+        twig_sandbox($twig, false);
 
         $this->assertSame('1', $twig->render('code', ['code' => '{{ constant("PHP_EOL")|length }}']));
         $this->assertSame('[LOGO][1]', $twig->render('page', ['logo' => 'LOGO', 'code' => '{{ constant("PHP_EOL")|length }}']));
         $this->assertSame('<b>x</b>', $twig->render('logo', ['logo' => '<b>{{ "x" }}</b>']));
 
-        foreach (['{{ constant("PHP_EOL") }}', '{{ ["id"]|filter("system") }}', '{{ include(template_from_string("x")) }}', '{{ _self.env }}', '{% extends "trusted" %}', '{{ include("trusted") }}', '{{ source("trusted") }}'] as $logo) {
+        $this->assertSame('TRUSTED 1C', $twig->render('code', ['code' => '{% extends "trusted" %}{% block b %}C{% endblock %}']));
+
+        foreach (['{{ constant("PHP_EOL") }}', '{{ ["id"]|filter("system") }}', '{{ include(template_from_string("x")) }}', '{{ _self.env }}', '{% extends "trusted" %}', '{% extends "page" %}', '{% extends "logo" %}', '{{ include("trusted") }}', '{{ source("trusted") }}'] as $logo) {
             try {
                 $twig->render('logo', ['logo' => $logo]);
                 $this->fail("not blocked: {$logo}");
@@ -189,6 +195,7 @@ class TwigSandboxTest extends TestCase {
             'controller property' => ['logo' => '{{ controller.secret }}'],
             'controller column' => ['logo' => '{{ [controller]|column("secret")|join }}'],
             'controller json_encode' => ['logo' => '{{ controller|json_encode|raw }}'],
+            'extends page' => ['logo' => '{% extends "page.twig" %}'],
             'trusted after sandbox' => ['logo' => 'L', 'code' => '{{ constant("PHP_EOL")|length }}{{ controller.secret() }}'],
         ]);
 
@@ -197,7 +204,7 @@ class TwigSandboxTest extends TestCase {
         $this->assertSame('[http://shop.example.com/x a?b][]', $results['custom filters']);
         $this->assertSame('[L][1S3CRET]', $results['trusted after sandbox']);
 
-        foreach (['cfg', 'query', 'file function', 'blocks', 'constant', 'filter system', 'nested template_from_string', 'controller method', 'controller property', 'controller column', 'controller json_encode'] as $label) {
+        foreach (['cfg', 'query', 'file function', 'blocks', 'constant', 'filter system', 'nested template_from_string', 'controller method', 'controller property', 'controller column', 'controller json_encode', 'extends page'] as $label) {
             $this->assertSame('SecurityError', $results[$label], $label);
         }
     }

@@ -36,7 +36,7 @@ class Twig {
 
         $twig->addExtension(new StringExtension());
         $twig->addExtension(new StringLoaderExtension());
-        $twig->addExtension(twig_sandbox(false));
+        twig_sandbox($twig, false);
 
         $twig->registerUndefinedFilterCallback(function ($name) {
             return load_resource("include/twig/filter/{$name}.php") ?: false;

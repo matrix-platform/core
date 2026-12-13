@@ -6,9 +6,14 @@ use matrix\view\Twig;
 use Monolog\Handler\FirePHPHandler;
 use Monolog\Handler\RotatingFileHandler;
 use Monolog\Logger;
+use Twig\Compiler;
 use Twig\Environment;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
+use Twig\Node\ModuleNode;
+use Twig\Node\Node;
+use Twig\NodeVisitor\NodeVisitorInterface;
+use Twig\Sandbox\SecurityNotAllowedTagError;
 use Twig\Sandbox\SecurityPolicy;
 use Twig\Sandbox\SecurityPolicyInterface;
 
@@ -389,11 +394,12 @@ function now() {
 }
 
 function render($template, $data) {
-    $twig = new Environment(new ArrayLoader(['template' => $template]));
+    $name = '__render_' . hash('sha256', $template);
+    $twig = new Environment(new ArrayLoader([$name => $template]));
 
-    $twig->addExtension(twig_sandbox(true));
+    twig_sandbox($twig, true);
 
-    return $twig->render('template', $data);
+    return $twig->render($name, $data);
 }
 
 function routing($path, $method) {
@@ -503,7 +509,7 @@ function today() {
     return $today;
 }
 
-function twig_sandbox($sandboxed) {
+function twig_sandbox($twig, $sandboxed) {
     $tags = ['apply', 'autoescape', 'for', 'if', 'set', 'verbatim', 'with'];
 
     $filters = [
@@ -543,7 +549,50 @@ function twig_sandbox($sandboxed) {
 
     };
 
-    return new SandboxExtension($policy, $sandboxed);
+    $twig->addExtension(new SandboxExtension($policy, $sandboxed));
+
+    $twig->addNodeVisitor(new class() implements NodeVisitorInterface {
+
+        public function enterNode(Node $node, Environment $env): Node {
+            if ($node instanceof ModuleNode && $node->hasNode('parent')) {
+                if ($env->getExtension(SandboxExtension::class)->isSandboxed()) {
+                    $error = new SecurityNotAllowedTagError('Tag "extends" is not allowed.', 'extends');
+
+                    $error->setSourceContext($node->getSourceContext());
+                    $error->setTemplateLine($node->getTemplateLine());
+
+                    throw $error;
+                }
+
+                $start = $node->getNode('display_start');
+                $class = get_class($start);
+
+                $node->setNode('display_start', new $class([new class() extends Node {
+
+                    public function compile(Compiler $compiler): void {
+                        $compiler
+                            ->write("if (\$this->env->getExtension('Twig\\\\Extension\\\\SandboxExtension')->isSandboxed()) {\n")
+                            ->indent()
+                            ->write("throw new \\Twig\\Sandbox\\SecurityNotAllowedTagError('Tag \"extends\" is not allowed.', 'extends');\n")
+                            ->outdent()
+                            ->write("}\n");
+                    }
+
+                }, $start]));
+            }
+
+            return $node;
+        }
+
+        public function leaveNode(Node $node, Environment $env): ?Node {
+            return $node;
+        }
+
+        public function getPriority() {
+            return 0;
+        }
+
+    });
 }
 
 function union_resource($path) {
