@@ -404,6 +404,22 @@ function lookup($view) {
     return new Native($view);
 }
 
+function mask_sensitive($data) {
+    if (!is_array($data)) {
+        return $data;
+    }
+
+    foreach ($data as $key => $value) {
+        if (is_string($key) && $value !== null && preg_match('/pass|pwd|secret|token|code|otp|captcha|^(data|key)$/i', $key)) {
+            $data[$key] = '***';
+        } elseif (is_array($value)) {
+            $data[$key] = mask_sensitive($value);
+        }
+    }
+
+    return $data;
+}
+
 function model($name) {
     return table($name)->model();
 }

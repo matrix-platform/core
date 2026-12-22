@@ -1,7 +1,7 @@
 <?php //>
 
-logging('validation')->debug($controller->name(), $form);
-logging('validation')->debug($controller->name(), $result);
+logging('validation')->debug($controller->name(), mask_sensitive($form));
+logging('validation')->debug($controller->name(), mask_sensitive($result));
 
 $errors = [];
 

@@ -375,7 +375,7 @@ class Model {
     }
 
     protected function execute($statement, $bindings) {
-        logging('sql')->debug($statement->queryString, $bindings);
+        logging('sql')->debug($statement->queryString, cfg('system.debug') ? $bindings : []);
 
         $statement->execute();
     }
