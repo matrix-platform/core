@@ -16,6 +16,16 @@ return new class() extends matrix\web\UserController {
         return false;
     }
 
+    public function execute() {
+        if ($this->args() && is_external_navigation()) {
+            $this->response()->redirect(APP_ROOT . (cfg('backend.folder') ?: 'backend') . '/');
+
+            return;
+        }
+
+        parent::execute();
+    }
+
     protected function init() {
         $this->view(cfg('backend.index'));
     }

@@ -234,6 +234,30 @@ function i18n($token, $default = null) {
     return $bundle[$key] ?? $default ?? "{{$token}}";
 }
 
+function is_external_navigation() {
+    $site = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
+
+    if (is_string($site) && $site !== '') {
+        return !in_array(strtolower($site), ['same-origin', 'none'], true);
+    }
+
+    $referer = $_SERVER['HTTP_REFERER'] ?? null;
+
+    if (!is_string($referer) || $referer === '') {
+        return false;
+    }
+
+    $url = parse_url($referer);
+
+    if (!isset($url['host'])) {
+        return true;
+    }
+
+    $host = isset($url['port']) ? "{$url['host']}:{$url['port']}" : $url['host'];
+
+    return strcasecmp($host, $_SERVER['HTTP_HOST'] ?? '') !== 0;
+}
+
 function isolate_require() {
     return require func_get_arg(0);
 }
