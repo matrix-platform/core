@@ -44,7 +44,7 @@ class UpdateBundle extends Controller {
 
     protected function process($form) {
         $node = dirname($this->node());
-        $allow = USER_ID === 1 ? null : preg_split('/\|/', cfg("backend.{$node}"));
+        $allow = USER_ID === 1 ? null : preg_split('/\|/', cfg("backend.{$node}") ?? '');
         $file = $this->file();
 
         if ($allow === null || in_array($file, $allow)) {

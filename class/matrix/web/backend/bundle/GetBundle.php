@@ -28,7 +28,7 @@ class GetBundle extends Controller {
         list($folder, $file) = $this->args();
 
         $node = rtrim($this->node(), '/');
-        $allow = USER_ID === 1 ? null : preg_split('/\|/', cfg("backend.{$node}"));
+        $allow = USER_ID === 1 ? null : preg_split('/\|/', cfg("backend.{$node}") ?? '');
 
         if ($allow === null || in_array($file, $allow)) {
             list($category) = preg_split('/\//', $node, 0, PREG_SPLIT_NO_EMPTY);

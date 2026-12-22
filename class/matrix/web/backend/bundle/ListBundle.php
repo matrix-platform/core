@@ -48,7 +48,7 @@ class ListBundle extends Controller {
 
         sort($files);
 
-        $allow = USER_ID === 1 ? null : preg_split('/\|/', cfg("backend.{$node}"));
+        $allow = USER_ID === 1 ? null : preg_split('/\|/', cfg("backend.{$node}") ?? '');
         $data = [];
 
         foreach ($files as $file) {

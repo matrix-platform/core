@@ -6,7 +6,7 @@ use matrix\utility\Func;
 $file = @$result['file'];
 $path = $result['path'];
 $prefix = $result['prefix'];
-$tabbed = in_array($prefix, preg_split('/\|/', cfg("backend.tabbed-bundle")));
+$tabbed = in_array($prefix, preg_split('/\|/', cfg("backend.tabbed-bundle") ?? ''));
 
 //--
 
