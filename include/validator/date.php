@@ -1,6 +1,10 @@
 <?php //>
 
 return function ($value, $options) {
+    if (!is_string($value)) {
+        return false;
+    }
+
     $pattern = @$options['pattern'] ?: cfg('system.date');
     $datetime = DateTime::createFromFormat($pattern, $value);
 

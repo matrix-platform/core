@@ -1,7 +1,7 @@
 <?php //>
 
 return function ($text) {
-    if (preg_match('/^\d{8}$/D', $text)) {
+    if (!is_array($text) && preg_match('/^\d{8}$/D', $text)) {
         $sum1 = 0;
         $sum2 = 0;
 

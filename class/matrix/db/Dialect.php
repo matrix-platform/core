@@ -232,7 +232,7 @@ trait Dialect {
 
         switch ($count) {
         case 0:
-            return false;
+            return '1 = 1';
         case 1:
             return "{$expression} <> ?";
         default:

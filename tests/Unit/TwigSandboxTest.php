@@ -159,18 +159,20 @@ class TwigSandboxTest extends TestCase {
             'logo' => '{{ include(template_from_string(logo), sandboxed = true) }}',
             'code' => '{{ include(template_from_string(code)) }}',
             'page' => '[{{ include(template_from_string(logo), sandboxed = true) }}][{{ include(template_from_string(code)) }}]',
+            'blocks' => '{% block secret %}{{ constant("PHP_EOL")|length }}{% endblock %}',
         ]));
 
         $twig->addExtension(new StringLoaderExtension());
         twig_sandbox($twig, false);
 
+        $this->assertSame('1', $twig->render('code', ['code' => '{% use "blocks" %}{{ block("secret") }}']));
         $this->assertSame('1', $twig->render('code', ['code' => '{{ constant("PHP_EOL")|length }}']));
         $this->assertSame('[LOGO][1]', $twig->render('page', ['logo' => 'LOGO', 'code' => '{{ constant("PHP_EOL")|length }}']));
         $this->assertSame('<b>x</b>', $twig->render('logo', ['logo' => '<b>{{ "x" }}</b>']));
 
         $this->assertSame('TRUSTED 1C', $twig->render('code', ['code' => '{% extends "trusted" %}{% block b %}C{% endblock %}']));
 
-        foreach (['{{ constant("PHP_EOL") }}', '{{ ["id"]|filter("system") }}', '{{ include(template_from_string("x")) }}', '{{ _self.env }}', '{% extends "trusted" %}', '{% extends "page" %}', '{% extends "logo" %}', '{{ include("trusted") }}', '{{ source("trusted") }}'] as $logo) {
+        foreach (['{{ constant("PHP_EOL") }}', '{{ ["id"]|filter("system") }}', '{{ include(template_from_string("x")) }}', '{{ _self.env }}', '{% extends "trusted" %}', '{% extends "page" %}', '{% extends "logo" %}', '{% use "blocks" %}{{ block("secret") }}', '{% use "blocks" with secret as x %}{{ block("x") }}', '{{ include("trusted") }}', '{{ source("trusted") }}'] as $logo) {
             try {
                 $twig->render('logo', ['logo' => $logo]);
                 $this->fail("not blocked: {$logo}");

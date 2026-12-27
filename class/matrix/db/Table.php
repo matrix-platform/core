@@ -135,7 +135,7 @@ class Table {
                         $name = substr($name, 1);
                     }
 
-                    if (!key_exists($name, $columns)) {
+                    if (!key_exists($name, $columns) && key_exists($name, $this->columns)) {
                         $columns[$name] = $this->columns[$name];
                     }
                 }
@@ -148,7 +148,7 @@ class Table {
     public function getComposition($table) {
         foreach ($this->relations as $alias => ['foreign' => $foreign, 'type' => $type]) {
             if ($type === 'composition') {
-                if ($foreign === $table || $foreign === $table->name()) {
+                if ($this->matches($foreign, $table)) {
                     return $this->getRelation($alias);
                 }
             }
@@ -161,7 +161,7 @@ class Table {
         if ($foreign) {
             foreach ($this->relations as $alias => $relation) {
                 if (@$relation['parent']) {
-                    if ($relation['foreign'] === $foreign || $relation['foreign'] === $foreign->name()) {
+                    if ($this->matches($relation['foreign'], $foreign)) {
                         return $this->getRelation($alias);
                     }
                 }
@@ -217,7 +217,7 @@ class Table {
 
             $relation['foreign'] = $foreign;
             $relation['target'] = $foreign->{$relation['target']};
-            $relation['self-referencing'] = $foreign === $this;
+            $relation['self-referencing'] = $this->matches($foreign, $this);
 
             $this->relations[$alias] = $relation;
         }
@@ -257,6 +257,22 @@ class Table {
         if (@$relation['parent'] && $this->parent !== false) {
             $this->parent = $this->parent ? false : $alias;
         }
+    }
+
+    public function title(...$args) {
+        if ($args) {
+            $this->values['title'] = $args[0];
+
+            return $this;
+        }
+
+        // 閉包要收到資料列，不能像其他屬性在取值時就執行
+        return $this->values['title'] ?? null;
+    }
+
+    private function matches($foreign, $table) {
+        // table($name, false) 會產生同名的新實例，不能只比對物件
+        return $foreign === $table || (is_string($foreign) ? $foreign : $foreign->name()) === $table->name();
     }
 
     private function probe($foreign, $column) {

@@ -2,6 +2,8 @@
 
 namespace matrix\db;
 
+use Closure;
+
 class Criteria implements Criterion {
 
     public static function create($table, $conditions, $filter = false) {

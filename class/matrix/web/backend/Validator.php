@@ -2,6 +2,7 @@
 
 namespace matrix\web\backend;
 
+use Closure;
 use matrix\db\column\Id;
 
 trait Validator {
@@ -41,7 +42,8 @@ trait Validator {
 
                 if ($alias) {
                     $relation = $this->table()->getRelation($alias);
-                    $condition = $relation['filter'];
+                    $filter = $relation['filter'];
+                    $condition = $filter instanceof Closure ? $filter($relation['foreign']) : $filter;
                     $condition[] = $relation['target']->equal($value)->with($language);
 
                     if (!$relation['foreign']->model()->count($condition)) {

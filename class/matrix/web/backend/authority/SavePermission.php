@@ -7,14 +7,17 @@ trait SavePermission {
     use BackupPermission;
 
     private function save($id, $data) {
+        $grantable = $this->grantable();
         $permissions = [];
 
         foreach ($data as $perm) {
-            if ($perm) {
+            if ($perm && is_string($perm)) {
                 $path = strtok($perm, ':');
                 $tag = strtok(':');
 
-                $permissions[$path][$tag] = 1;
+                if (isset($grantable[$path][$tag])) {
+                    $permissions[$path][$tag] = 1;
+                }
             }
         }
 

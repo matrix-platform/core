@@ -22,15 +22,11 @@ class BlankController extends Controller {
         $table = $this->table();
 
         if ($table->cloneable()) {
-            $args = $this->args();
+            $id = $this->getCloneId();
 
-            if ($this->getParentRelation()) {
-                array_shift($args);
-            }
-
-            if ($args) {
+            if ($id !== null) {
                 $model = $table->model();
-                $data = $model->get($args[0]);
+                $data = $model->get($id);
 
                 if ($data) {
                     foreach (['enableTime', 'disableTime', 'ranking'] as $name) {

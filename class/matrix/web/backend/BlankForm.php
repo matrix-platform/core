@@ -61,10 +61,33 @@ trait BlankForm {
 
         if ($relation) {
             $args = $this->args();
+
+            // 自我參照的根層複製路徑是 {action}/{來源}，唯一的編號不是父層
+            if ($relation['self-referencing'] && count($args) === 1 && $this->getCloneId() !== null) {
+                $args = [];
+            }
+
             $form[$relation['column']->name()] = $args ? $args[0] : null;
         }
 
         return $form;
+    }
+
+    private function getCloneId() {
+        $args = $this->args();
+        $relation = $this->getParentRelation();
+
+        if (!$relation) {
+            return $args[0] ?? null;
+        }
+
+        if ($relation['self-referencing']) {
+            $action = preg_quote(basename($this->name()), '/');
+
+            return preg_match("/\/{$action}\/(\d+)$/D", $this->path(), $matches) ? $matches[1] : null;
+        }
+
+        return $args[1] ?? null;
     }
 
 }

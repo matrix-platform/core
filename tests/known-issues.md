@@ -1,0 +1,41 @@
+# 已知問題
+
+主程式的 bug 不在測試裡修。測試斷言正確行為，第一行 `markTestSkipped('BUG: <編號> …')`；修好後刪掉該行就是回歸測試。
+
+## 未修正
+
+（無）
+
+## 已修正
+
+| 編號 | 問題 | 修法 | 回歸測試 |
+|---|---|---|---|
+| B-1 | deployment/content 不檢查目標清單的權限，任何登入者都能列出任意資料表 | 檢查目標清單的查詢權限，沒有就回 403 | `BackendAuthorizationTest::testDeploymentContentRequiresTargetQueryPermission` |
+| B-2 | InsertController 接受用戶端指定的 id，可建立 id<=1000 的帳號取得管理者等級 | `InsertController` 移除表單的編號 | `BackendAuthorizationTest::testInsertIgnoresClientSuppliedId` |
+| B-3 | 伺服器照單全收 permissions，可自行授予權限樹不提供的 system 權限 | `SavePermission` 只存權限樹提供的項目，含 `exclude-menu-nodes` 的排除 | `BackendAuthorizationTest::testStaffCannotGrantSystemPermissionToSelf` |
+| B-6 | 區塊新增在驗證前就用用戶端的 module 值組設定檔路徑並 require | 只載入 `module` 選項內的設定 | `BackendPageBlockTest::testBlockInsertRejectsUnknownModuleBeforeLoadingIt` |
+| B-8 | 新增資料的操作紀錄沒有排除 traceable(false) 欄位，密碼雜湊寫進 base_manipulation_log | 操作紀錄排除 `traceable(false)` 欄位 | `ManipulationLogSecretTest::testInsertLogDoesNotContainPasswordHash` |
+| D-1 | UserLog 關聯的閉包 filter 被忽略，root 帳號仍出現在 user.username | 補上 `use Closure` | `ModelRelationTest::testAssociationFilterClosureHidesRootUser`、`DbCriteriaTest::testClosureConditionsAreApplied` |
+| F-6 | style() 的值未跳脫就以 Markup 輸出，引號可跳出 style 屬性 | 屬性內做 HTML 跳脫，`<style>` 內移除 `<{}` | `TwigExtensionTest::testStyleCannotBreakOutOfAttribute` |
+| F-1 | 億位之後萬位組為 000N 時整個萬位被吃掉 | 改為逐組處理，不再用取代規則 | `FnTest::testChineseNumberKeepsTenThousandGroupAfterHundredMillion` |
+| F-2 | 大於 2^53 的整數以浮點數除法拆位，數字全錯 | 以字串拆位，不經浮點數 | `FnTest::testChineseNumberKeepsPrecisionForSixteenDigits` |
+| F-3 | 簡訊網址樣板未做 URL 編碼且套用 HTML 跳脫，含 & 的帳密被截斷 | 網址樣板的值自動做 URL 編碼，已有 `url_encode` 的不重複編碼 | `FnMailSmsTest::testGatewayCredentialsSurviveUrlBuilding` |
+| F-4 | 信件主旨經 Twig HTML 跳脫，& 與引號變成 HTML 實體 | 主旨不做 HTML 跳脫，內文維持 | `FnMailSmsTest::testMailSubjectKeepsSpecialCharacters` |
+| B-4 | 根層複製路徑 menu/insert/{id} 把來源 id 當成父層 | 自我參照的資料表，尾端編號視為來源 | `BackendWriteTest::testCloningTopLevelMenuStaysTopLevel` |
+| B-5 | 子層複製路徑的 args 多了 item 字串，子項目不會被複製 | 來源編號由路徑取得 | `BackendWriteTest::testCloningSubMenuCopiesChildren` |
+| B-7 | deployment/update 未檢查重複 id，回報成功並寫入重複的排序值 | 拒絕重複的編號 | `BackendActionTest::testDeploymentUpdateRejectsDuplicatedIds` |
+| D-3 | insert 時 junction 給空字串會建出一筆值為 0 的關聯列 | 略過空值 | `ModelRelationTest::testEmptyJunctionValueInsertsNothing` |
+| W-1 | 合法 JSON 的 \u0022 被先解開成引號，整個請求回 400 | 移除手動轉換，交給 `json_decode` | `RequestWrapTest::testEscapedQuoteWrittenAsUnicodeEscapeIsAccepted` |
+| W-2 | JSON 的代理對跳脫（emoji）被逐半轉換成非法 UTF-8，整個請求回 400 | 同 W-1 | `RequestWrapTest::testSurrogatePairEscapesAreAccepted` |
+| D-2 | query 的排序欄位不存在時 Table::getColumns 取到 null 而中斷 | 略過不存在的欄位 | `ModelCrudTest::testUnknownOrderColumnIsIgnored` |
+| D-4 | OR 群組裡的 notIn([]) 被丟掉，恆真條件反而讓結果變嚴格 | `notIn([])` 產生 `1 = 1` | `DbCriteriaTest::testMatchAllNotInKeepsOrMatchingEverything` |
+| D-5 | Table::title() 會先以 Table 物件執行閉包，toString 的閉包分支走不到 | `Table::title()` 回傳原本的閉包 | `ModelCrudTest::testClosureTitleReceivesRowData` |
+| D-6 | 關聯解析過後，table(name, false) 的新實例找不到反向欄位而丟例外 | 以資料表名稱比對 | `DbTableTest::testUncachedTableResolvesCompositionAfterCachedOne` |
+| F-5 | youtube 過濾器遇 /embed/、/shorts/ 網址產生錯誤的嵌入網址 | 取 `/embed/`、`/shorts/`、`/live/`、`/v/` 之後的編號 | `TwigExtensionTest::testYoutubeAcceptsPathStyleUrls` |
+| F-7 | 寬度換算成 0 時不縮圖，存出原尺寸並命名為 .0. | 寬度下限為 1，並限制高度 | `FnImageTest::testVeryNarrowImageStillHonoursHeightLimit` |
+| F-8 | 日期/時間/regex/證號驗證器收到陣列時丟 TypeError，而不是回報驗證失敗 | 收到陣列時回報驗證失敗 | `ValidatorTest::testArrayInputIsRejectedWithoutError` |
+| F-9 | query() 遇不存在的欄位丟例外而非忽略 | 以 `isset` 判斷欄位 | `TwigDataTest::testQueryFunctionIgnoresUnknownColumns` |
+| W-3 | POST JSON 欄位不是物件時丟 TypeError，而非 400 | 不是物件時回 400 | `RequestWrapTest::testScalarJsonFieldIsRejectedAsBadRequest` |
+| W-4 | save() 去重刪檔後仍留在清理清單，請求失敗時 cleanup() 重複 unlink 噴 Warning | 刪檔時移出清理清單 | `AttachmentStorageTest::testCleanupAfterDeduplicatedSaveIsSilent` |
+| F-10 | url 驗證器接受 `javascript://`、`data://`，輸出成連結時會執行程式 | 拒絕 `javascript`、`data`、`vbscript` | `ValidatorTest::testValidatorAcceptsAndRejects` |
+| F-11 | 舊版 Twig 在 `include(template_from_string(…), sandboxed = true)` 內可用 `{% use %}` 執行沙箱外的區塊 | `use` 比照 `extends`，執行時再檢查一次 | `TwigSandboxTest::testSandboxExtensionCanBeDisabledForTrustedTemplates` |

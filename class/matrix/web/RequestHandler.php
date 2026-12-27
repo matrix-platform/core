@@ -92,7 +92,15 @@ trait RequestHandler {
     }
 
     protected function wrapPost() {
-        $form = key_exists('JSON', $_POST) ? $this->jsonDecode($_POST['JSON']) : $_POST;
+        $form = $_POST;
+
+        if (key_exists('JSON', $_POST)) {
+            $form = is_string($_POST['JSON']) ? $this->jsonDecode($_POST['JSON']) : null;
+
+            if (!is_array($form)) {
+                $this->badRequest();
+            }
+        }
 
         foreach ($_FILES as $name => $value) {
             $files = [];
@@ -164,7 +172,6 @@ trait RequestHandler {
 
     private function jsonDecode($text) {
         $text = preg_replace('/[[:cntrl:]]/', '', $text);
-        $text = preg_replace_callback('/\\\\u([0-9a-f]{4})/i', fn ($m) => mb_convert_encoding(pack('H*', $m[1]), 'UTF-8', 'UCS-2BE'), $text);
 
         $json = json_decode($text, true);
 

@@ -17,6 +17,7 @@ use Twig\NodeVisitor\NodeVisitorInterface;
 use Twig\Sandbox\SecurityNotAllowedTagError;
 use Twig\Sandbox\SecurityPolicy;
 use Twig\Sandbox\SecurityPolicyInterface;
+use Twig\TwigFilter;
 
 function aes_decrypt($data, $key) {
     if (!is_string($data) || strlen($data) < 28 || !is_string($key) || strlen($key) !== 32) {
@@ -434,9 +435,17 @@ function now() {
     return $now;
 }
 
-function render($template, $data) {
-    $name = '__render_' . hash('sha256', $template);
-    $twig = new Environment(new ArrayLoader([$name => $template]));
+function render($template, $data, $autoescape = 'html') {
+    // 舊版 Twig 的編譯快取不分跳脫方式，名稱必須帶上，否則會重用另一種方式的結果
+    $name = '__render_' . hash('sha256', "{$autoescape}:{$template}");
+    $twig = new Environment(new ArrayLoader([$name => $template]), ['autoescape' => $autoescape]);
+
+    if ($autoescape === 'url') {
+        // 標示為已編碼，樣板裡既有的 |url_encode 才不會被編碼兩次
+        $twig->addFilter(new TwigFilter('url_encode', function ($value) {
+            return is_array($value) ? http_build_query($value, '', '&', PHP_QUERY_RFC3986) : rawurlencode($value ?? '');
+        }, ['is_safe' => ['url']]));
+    }
 
     twig_sandbox($twig, true);
 
@@ -612,6 +621,8 @@ function twig_sandbox($twig, $sandboxed) {
                         throw new SyntaxError('Invalid template name in "use".', $trait->getTemplateLine(), $node->getSourceContext());
                     }
                 }
+
+                $this->guard($node, 'use');
             }
 
             if ($node instanceof ModuleNode && $node->hasNode('parent')) {
@@ -624,21 +635,7 @@ function twig_sandbox($twig, $sandboxed) {
                     throw $error;
                 }
 
-                $start = $node->getNode('display_start');
-                $class = get_class($start);
-
-                $node->setNode('display_start', new $class([new class() extends Node {
-
-                    public function compile(Compiler $compiler): void {
-                        $compiler
-                            ->write("if (\$this->env->getExtension('Twig\\\\Extension\\\\SandboxExtension')->isSandboxed()) {\n")
-                            ->indent()
-                            ->write("throw new \\Twig\\Sandbox\\SecurityNotAllowedTagError('Tag \"extends\" is not allowed.', 'extends');\n")
-                            ->outdent()
-                            ->write("}\n");
-                    }
-
-                }, $start]));
+                $this->guard($node, 'extends');
             }
 
             return $node;
@@ -650,6 +647,27 @@ function twig_sandbox($twig, $sandboxed) {
 
         public function getPriority() {
             return 0;
+        }
+
+        // include() 的參數在開啟沙箱之前就已編譯，必須在執行時再檢查一次
+        private function guard($node, $tag) {
+            $start = $node->getNode('display_start');
+            $class = get_class($start);
+
+            $node->setNode('display_start', new $class([new class([], ['tag' => $tag]) extends Node {
+
+                public function compile(Compiler $compiler): void {
+                    $tag = $this->getAttribute('tag');
+
+                    $compiler
+                        ->write("if (\$this->env->getExtension('Twig\\\\Extension\\\\SandboxExtension')->isSandboxed()) {\n")
+                        ->indent()
+                        ->write("throw new \\Twig\\Sandbox\\SecurityNotAllowedTagError('Tag \"{$tag}\" is not allowed.', '{$tag}');\n")
+                        ->outdent()
+                        ->write("}\n");
+                }
+
+            }, $start]));
         }
 
     });

@@ -48,12 +48,12 @@ return function ($image, $width = 0, $height = 0) {
 
         if ($width && $w > $width) {
             $w = $width;
-            $h = intval($w / $r);
+            $h = max(1, intval($w / $r));
         }
 
         if ($height && $h > $height) {
             $h = $height;
-            $w = intval($h * $r);
+            $w = max(1, intval($h * $r));
         }
 
         $file = "{$path}.{$w}.{$to}";
@@ -70,7 +70,8 @@ return function ($image, $width = 0, $height = 0) {
             $img = ImageManagerStatic::make("{$folder}{$path}")->orientate();
 
             if ($w) {
-                $img->resize($w, null, function ($constraint) {
+                // 寬度已到下限 1 時，等比縮放不會再縮小高度，要另外限制
+                $img->resize($w, $w > 1 ? null : $h, function ($constraint) {
                     $constraint->aspectRatio();
                 });
             }

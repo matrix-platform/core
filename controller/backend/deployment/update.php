@@ -45,7 +45,7 @@ return new class() extends matrix\web\backend\Controller {
 
         $data = $model->query($conditions);
 
-        if (count($data) !== count($list)) {
+        if (count($data) !== count($list) || count($list) !== count(array_unique($list))) {
             return ['error' => 'error.update-failed'];
         }
 

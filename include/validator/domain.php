@@ -1,5 +1,5 @@
 <?php //>
 
 return function ($value, $options) {
-    return checkdnsrr($value, 'ANY');
+    return is_string($value) && checkdnsrr($value, 'ANY');
 };

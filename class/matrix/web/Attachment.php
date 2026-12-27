@@ -168,6 +168,8 @@ class Attachment {
         if ($duplicated) {
             unlink($this->info['file']);
 
+            self::$files = array_diff(self::$files, [$this->info['file']]);
+
             $this->info = $duplicated[0];
         } else {
             $this->info['parent_id'] = $parent_id;

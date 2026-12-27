@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use PDO;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\DbGuard;
 
 abstract class DatabaseTestCase extends TestCase {
 
@@ -11,6 +12,8 @@ abstract class DatabaseTestCase extends TestCase {
 
     protected static function pdo() {
         if (self::$pdo === null) {
+            DbGuard::assert(DB_NAME);
+
             self::$pdo = new PDO(DB_NAME, DB_USER, DB_PASSWORD, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         }
 

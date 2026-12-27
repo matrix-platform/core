@@ -44,7 +44,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = 1;
         } else {
-            $response = intval($this->fetch($args, render($args['url'], $args)));
+            $response = intval($this->fetch($args, render($args['url'], $args, 'url')));
         }
 
         if ($response === 1) {
@@ -96,7 +96,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = 'statuscode=1';
         } else {
-            $response = $this->fetch($args, render($args['url'], $args));
+            $response = $this->fetch($args, render($args['url'], $args, 'url'));
         }
 
         if (preg_match('/statuscode=(\d+)/', $response, $matches) && $matches[1] < 5) {
@@ -116,7 +116,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = '{"STATUS":"1_OK"}';
         } else {
-            $response = $this->fetch($args, render($args['url'], $args));
+            $response = $this->fetch($args, render($args['url'], $args, 'url'));
         }
 
         $result = json_decode($response, true);
@@ -144,7 +144,7 @@ return new class() {
         if ($args['key'] === '00000') {
             $response = '{"stats":true,"error_code":"000","error_msg":"0|1|99999"}';
         } else {
-            $response = $this->fetch($args, render($args['url'], $args));
+            $response = $this->fetch($args, render($args['url'], $args, 'url'));
         }
 
         $result = json_decode($response, true);

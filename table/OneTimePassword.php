@@ -20,7 +20,8 @@ $tbl->add('target', Text::class)
 
 $tbl->add('password', Text::class)
     ->readonly(true)
-    ->required(true);
+    ->required(true)
+    ->traceable(false);
 
 $tbl->add('ip', CreatorAddress::class);
 

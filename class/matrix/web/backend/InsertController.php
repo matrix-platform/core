@@ -16,12 +16,22 @@ class InsertController extends Controller {
     }
 
     protected function wrap() {
-        return $this->wrapParentId($this->wrapModel(parent::wrap()));
+        $form = $this->wrapModel(parent::wrap());
+
+        // 編號決定管理者等級（USER_LEVEL），不能由用戶端指定
+        unset($form[$this->table()->id()]);
+
+        return $this->wrapParentId($form);
     }
 
     protected function process($form) {
         $table = $this->table();
         $model = $table->model();
+
+        // 先讀出來源的子項目再寫入，否則複製到自己底下時會讀到新資料而無限複製
+        $id = $this->deepClone() ? $this->getCloneId() : null;
+        $origin = $id === null ? null : $model->get($id);
+        $children = $origin ? $this->loadChildren($table, $origin) : [];
 
         $data = $model->insert($form);
 
@@ -29,26 +39,14 @@ class InsertController extends Controller {
             return ['error' => 'error.insert-failed'];
         }
 
-        if ($this->deepClone()) {
-            $args = $this->args();
-
-            if ($this->getParentRelation()) {
-                array_shift($args);
-            }
-
-            if ($args) {
-                $origin = $model->get($args[0]);
-
-                if ($origin) {
-                    $this->cloneChildren($table, $origin, $data['id']);
-                }
-            }
-        }
+        $this->cloneChildren($children, $data['id']);
 
         return $this->subprocess($form, ['success' => true, 'data' => $data]);
     }
 
-    private function cloneChildren($table, $parent, $newParentId) {
+    private function loadChildren($table, $parent) {
+        $children = [];
+
         foreach ($table->getRelations() as $relation) {
             if ($relation['type'] === 'composition' && $relation['foreign']->cloneable()) {
                 $foreign = $relation['foreign'];
@@ -56,18 +54,31 @@ class InsertController extends Controller {
 
                 $criterion = $column->equal($parent[$relation['column']->name()]);
 
-                foreach ($foreign->model()->query([$criterion]) as $origin) {
-                    $child = $origin;
-                    $child[$column->name()] = $newParentId;
-
-                    unset($child['id']);
-
-                    $child = $foreign->model()->insert($child);
-
-                    if ($child) {
-                        $this->cloneChildren($foreign, $origin, $child['id']);
-                    }
+                foreach ($foreign->model()->query([$criterion]) as $data) {
+                    $children[] = [
+                        'table' => $foreign,
+                        'column' => $column->name(),
+                        'data' => $data,
+                        'children' => $this->loadChildren($foreign, $data),
+                    ];
                 }
+            }
+        }
+
+        return $children;
+    }
+
+    private function cloneChildren($children, $newParentId) {
+        foreach ($children as $child) {
+            $data = $child['data'];
+            $data[$child['column']] = $newParentId;
+
+            unset($data['id']);
+
+            $data = $child['table']->model()->insert($data);
+
+            if ($data) {
+                $this->cloneChildren($child['children'], $data['id']);
             }
         }
     }

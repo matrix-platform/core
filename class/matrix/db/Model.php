@@ -385,6 +385,14 @@ class Model {
             if ($column->multilingual()) {
                 unset($data[$name]);
             }
+
+            if ($column->traceable() === false) {
+                unset($data[$name]);
+
+                foreach (LANGUAGES as $lang) {
+                    unset($data["{$name}__{$lang}"]);
+                }
+            }
         }
 
         unset($data[$this->table->id()]);
@@ -505,7 +513,7 @@ class Model {
         $id = $data[$relation['column']->name()];
         $to = $relation['reference']->name();
 
-        foreach (explode(',', $data[$column->name()]) as $value) {
+        foreach (array_filter(explode(',', $data[$column->name()]), 'strlen') as $value) {
             $model->insert([$from => $id, $to => $value]);
         }
     }

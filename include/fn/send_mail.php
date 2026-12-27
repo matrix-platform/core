@@ -23,7 +23,7 @@ return new class() {
             'mailer' => $options['mailer'],
             'sender' => $options['sender'] ?? $options['username'],
             'receiver' => $options['to'],
-            'subject' => render($options['subject'], $options),
+            'subject' => render($options['subject'], $options, false),
             'content' => render($options['content'], $options),
         ];
 
@@ -53,7 +53,7 @@ return new class() {
             'mailer' => $options['queue'],
             'sender' => $options['from'],
             'receiver' => $options['to'],
-            'subject' => render($options['subject'], $options),
+            'subject' => render($options['subject'], $options, false),
             'content' => render($options['content'], $options),
         ]);
 

@@ -4,10 +4,10 @@ return new Twig\TwigFunction('query', function ($name, $filter = [], $size = 0) 
     $conditions = [];
     $table = table($name);
 
-    foreach ($filter as $column => $value) {
-        $column = @$table->{$column};
+    foreach ($filter as $name => $value) {
+        if (isset($table->{$name})) {
+            $column = $table->{$name};
 
-        if ($column) {
             if ($column->association() && $column->multiple()) {
                 $conditions[] = $column->like("%{$value}%");
             } else {
