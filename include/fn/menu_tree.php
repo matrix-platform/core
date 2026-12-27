@@ -10,7 +10,7 @@ return function ($menus) {
 
         $parent = $node['parent'];
 
-        if (key_exists($parent, $menus)) {
+        if ($parent !== null && key_exists($parent, $menus)) {
             $menus[$parent]['nodes'][$path] = &$node;
         } else {
             $nodes[$path] = &$node;

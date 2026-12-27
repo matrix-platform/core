@@ -48,7 +48,7 @@ if ($table->exportable() && !isset($controls['export'])) {
 }
 
 if (!isset($controls['deploy'])) {
-    $ranking = ltrim($table->ranking(), '-');
+    $ranking = ltrim($table->ranking() ?: '', '-');
 
     if ($ranking && $table->{$ranking} instanceof Ranking) {
         $controls['deploy'] = [

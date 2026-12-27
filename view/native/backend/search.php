@@ -37,7 +37,7 @@ $actions = [];
 
 $actions['picker'] = [
     'picker' => true,
-    'path' => @$form['next-path'],
+    'path' => @$form['next-path'] ?: '',
     'ranking' => 100,
 ];
 
