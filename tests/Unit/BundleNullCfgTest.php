@@ -6,7 +6,6 @@ use matrix\web\backend\bundle\GetBundle;
 use matrix\web\backend\bundle\ListBundle;
 use matrix\web\backend\bundle\UpdateBundle;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 class BundleNullCfgResponse {
 
@@ -63,10 +62,9 @@ class BundleNullCfgTest extends TestCase {
     }
 
     private static function process($controller, $form = []) {
-        $method = new ReflectionMethod($controller, 'process');
-        $method->setAccessible(true);
-
-        return $method->invoke($controller, $form);
+        return (function ($form) {
+            return $this->process($form);
+        })->call($controller, $form);
     }
 
     /**

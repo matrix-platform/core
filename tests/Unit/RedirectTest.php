@@ -5,7 +5,6 @@ namespace Tests\Unit;
 use matrix\web\member\LoginForm as MemberLoginForm;
 use matrix\web\vendor\LoginForm as VendorLoginForm;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 trait RedirectFakeSession {
 
@@ -210,10 +209,9 @@ class RedirectTest extends TestCase {
         $controller = require APP_HOME . 'controller/backend/login.php';
         $controller->args($arg === null ? [] : [$arg]);
 
-        $method = new ReflectionMethod($controller, 'process');
-        $method->setAccessible(true);
-
-        return $method->invoke($controller, []);
+        return (function ($form) {
+            return $this->process($form);
+        })->call($controller, []);
     }
 
 }

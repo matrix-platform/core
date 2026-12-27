@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 class ExternalNavigationTest extends TestCase {
 
@@ -75,10 +74,9 @@ class ExternalNavigationTest extends TestCase {
         $controller = require APP_HOME . 'controller/backend/login.php';
         $controller->args([$arg]);
 
-        $method = new ReflectionMethod($controller, 'process');
-        $method->setAccessible(true);
-
-        return $method->invoke($controller, [])['path'];
+        return (function ($form) {
+            return $this->process($form);
+        })->call($controller, [])['path'];
     }
 
     public function testBackendLoginIgnoresReturnPathFromExternalNavigation() {

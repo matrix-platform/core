@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 class FileSystemTest extends TestCase {
 
@@ -37,10 +36,10 @@ class FileSystemTest extends TestCase {
 
     private static function snap($size) {
         $controller = require APP_HOME . 'controller/images.php';
-        $method = new ReflectionMethod($controller, 'snap');
-        $method->setAccessible(true);
 
-        return $method->invoke($controller, $size);
+        return (function ($size) {
+            return $this->snap($size);
+        })->call($controller, $size);
     }
 
     public function testCreateFolderDefaultsTo0777RegardlessOfUmask() {

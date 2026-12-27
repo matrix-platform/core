@@ -5,7 +5,6 @@ namespace Tests\Unit;
 use matrix\web\Attachment;
 use matrix\web\Response;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 class AttachmentTest extends TestCase {
 
@@ -426,9 +425,11 @@ class AttachmentTest extends TestCase {
         $controller = require APP_HOME . 'controller/files.php';
         $controller->args(['20260101', 'doc.pdf']);
 
-        $method = new ReflectionMethod($controller, 'process');
-        $method->setAccessible(true);
-        $result = $method->invoke($controller, []);
+        $process = function () {
+            return $this->process([]);
+        };
+
+        $result = $process->call($controller);
 
         $this->assertSame('file.php', $result['view']);
         $this->assertSame('20260101/doc.pdf', $result['file']);
@@ -436,7 +437,7 @@ class AttachmentTest extends TestCase {
 
         unlink(FILES_HOME . '20260101/doc.pdf');
 
-        $this->assertSame(['view' => '404.php'], $method->invoke($controller, []));
+        $this->assertSame(['view' => '404.php'], $process->call($controller));
     }
 
 }
