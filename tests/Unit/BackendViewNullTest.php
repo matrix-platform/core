@@ -141,6 +141,17 @@ class BackendViewNullTest extends TestCase {
         $this->assertSame([], $this->deprecations);
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testSublistOfTableWithoutRankingRaisesNoDeprecation() {
+        $result = self::render('sublist', [], ['data' => [], 'orders' => []]);
+
+        $this->assertSame([], $result['controls']);
+        $this->assertSame([], $this->deprecations);
+    }
+
     public function testMenuTreeWithRootMenusRaisesNoDeprecation() {
         $nodes = Func::menu_tree([
             'system' => ['parent' => null, 'ranking' => 100],
@@ -150,6 +161,39 @@ class BackendViewNullTest extends TestCase {
 
         $this->assertSame(['system'], array_keys($nodes));
         $this->assertSame(['user'], array_keys($nodes['system']['nodes']));
+        $this->assertSame([], $this->deprecations);
+    }
+
+    /** PHP 8.5 起，以 null 當陣列鍵查詢會產生棄用訊息。 */
+    public function testPermissionTreeWithRootMenusRaisesNoDeprecation() {
+        $controller = new class() {
+
+            use \matrix\web\backend\authority\PermissionTree;
+
+            public function menus() {
+                return ['shop' => ['parent' => null, 'ranking' => 100], 'order' => ['parent' => 'shop', 'ranking' => 100, 'group' => true, 'tag' => 'query']];
+            }
+
+            public function table() {
+                return $this;
+            }
+
+            public function name() {
+                return 'Group';
+            }
+
+        };
+
+        $nodes = $controller->remix([])[0]['column']['options'];
+
+        $this->assertSame(['shop'], array_keys($nodes));
+        $this->assertSame(['order'], array_keys($nodes['shop']['nodes']));
+        $this->assertSame([], $this->deprecations);
+    }
+
+    public function testI18nWithoutTokenRaisesNoDeprecation() {
+        $this->assertSame('{}', i18n(null));
+        $this->assertSame('預設', i18n(null, '預設'));
         $this->assertSame([], $this->deprecations);
     }
 

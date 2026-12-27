@@ -11,7 +11,7 @@ trait PermissionTree {
         foreach ($menus as $path => &$menu) {
             $parent = $menu['parent'];
 
-            if (key_exists($parent, $menus)) {
+            if (key_exists((string) $parent, $menus)) {
                 $tag = @$menu['tag'];
 
                 if ($tag) {

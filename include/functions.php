@@ -227,7 +227,7 @@ function ip_matches($ip, $ranges) {
 }
 
 function i18n($token, $default = null) {
-    list($name, $key) = preg_split('/\./', $token, 2);
+    list($name, $key) = explode('.', (string) $token, 2) + [1 => ''];
 
     $bundle = load_i18n($name);
 

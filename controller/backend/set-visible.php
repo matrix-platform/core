@@ -5,7 +5,7 @@ use matrix\web\backend\UpdateController;
 return new class() extends matrix\web\UserController {
 
     protected function process($form) {
-        $path = preg_replace('/^visible:(.*)\/(\d+)$/', '/backend/$1/update/$2', @$form['id']);
+        $path = preg_replace('/^visible:(.*)\/(\d+)$/', '/backend/$1/update/$2', (string) @$form['id']);
         $controller = routing($path, 'POST');
 
         if ($controller instanceof UpdateController) {
