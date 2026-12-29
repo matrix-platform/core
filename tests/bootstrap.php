@@ -1,12 +1,13 @@
 <?php
 
-$core = dirname(__DIR__) . '/';
-$vendor = getenv('MATRIX_VENDOR') ?: (is_dir("{$core}vendor") ? "{$core}vendor" : null);
+require_once __DIR__ . '/Support/OutboundGuard.php';
 
-if (!$vendor || !is_file("{$vendor}/autoload.php")) {
-    fwrite(STDERR, "MATRIX_VENDOR must point to a vendor folder with core's dependencies installed\n");
-    exit(1);
-}
+Tests\Support\OutboundGuard::check();
+
+require_once __DIR__ . '/Support/coverage.php';
+
+$core = dirname(__DIR__) . '/';
+$vendor = getenv('MATRIX_VENDOR');
 
 $data = rtrim(sys_get_temp_dir(), '/') . '/matrix-test-' . getmypid() . '-' . bin2hex(random_bytes(4)) . '/';
 mkdir($data, 0700, true);
@@ -51,3 +52,5 @@ spl_autoload_register(function ($name) {
         }
     }
 });
+
+require_once __DIR__ . '/Support/errors.php';

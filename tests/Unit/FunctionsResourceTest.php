@@ -321,7 +321,7 @@ class FunctionsResourceTest extends TestCase {
 
         self::write($app . 'controller/locked.php', sprintf($any, 'false'));
 
-        $vendor = getenv('MATRIX_VENDOR') ?: APP_HOME . 'vendor';
+        $vendor = getenv('MATRIX_VENDOR');
 
         self::write($dir . 'run.php', sprintf('<?php
 define("APP_HOME", %s); define("APP_DATA", %s); define("RESOURCE_FOLDERS", ["app" => %s, "core" => %s]); define("LANGUAGE", "tw");

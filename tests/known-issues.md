@@ -1,10 +1,12 @@
 # 已知問題
 
-主程式的 bug 不在測試裡修。測試斷言正確行為，第一行 `markTestSkipped('BUG: <編號> …')`；修好後刪掉該行就是回歸測試。
+主程式的 bug 不在測試裡修。測試斷言正確行為，第一行 `markTestSkipped('BUG: <編號> …')`；修好後刪掉該行就是回歸測試，並把該列移到「已修正」。測不了的在測試欄寫「無（原因）」。
 
 ## 未修正
 
-（無）
+| 編號 | 問題 | 測試 | 狀態 |
+|---|---|---|---|
+| F-14 | 區塊或區塊項目的 `extra` 是空值時，`blocks()` 把 null 傳給 `json_decode()`，PHP 8.1 以上產生棄用訊息，結果仍正確（`include/twig/function/blocks.php:14`、`:41`） | `TwigDataTest::testBlocksMergeExtraFieldsAndItems`（只在 PHP 8.1 以上略過） | 未修 |
 
 ## 已修正
 

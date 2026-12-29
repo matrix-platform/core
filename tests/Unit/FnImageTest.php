@@ -79,10 +79,6 @@ class FnImageTest extends TestCase {
     }
 
     public function testWebpOutputForWebpCapableBrowser() {
-        if (!function_exists('imagewebp')) {
-            $this->markTestSkipped('GD has no WebP support');
-        }
-
         $_SERVER['HTTP_ACCEPT'] = 'image/webp,*/*';
 
         $file = Func::optimize_image(self::image('w.png', 20, 20), 10);

@@ -240,7 +240,7 @@ class TwigSandboxTest extends TestCase {
         $dir = APP_DATA . 'twig-' . bin2hex(random_bytes(4)) . '/';
         mkdir($dir . 'res/view/twig', 0700, true);
         file_put_contents($dir . 'res/view/twig/page.twig', '[{{ include(template_from_string(result.logo), sandboxed = true) }}][{{ include(template_from_string(result.code ?? "")) }}]');
-        $vendor = getenv('MATRIX_VENDOR') ?: APP_HOME . 'vendor';
+        $vendor = getenv('MATRIX_VENDOR');
 
         file_put_contents($dir . 'view.php', sprintf('<?php
 $_SERVER["HTTP_HOST"] = "shop.example.com";

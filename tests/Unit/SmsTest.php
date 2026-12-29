@@ -197,7 +197,7 @@ class SmsTest extends TestCase {
     private static function isolated() {
         $dir = APP_DATA . 'sms-' . bin2hex(random_bytes(4)) . '/';
         mkdir($dir . 'res/table', 0700, true);
-        $vendor = getenv('MATRIX_VENDOR') ?: APP_HOME . 'vendor';
+        $vendor = getenv('MATRIX_VENDOR');
 
         $table = '<?php
 return new class() {

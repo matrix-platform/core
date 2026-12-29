@@ -9,7 +9,7 @@ class ProxyTest extends TestCase {
     private static function web($server, $constants = []) {
         $dir = APP_DATA . 'proxy-' . bin2hex(random_bytes(4)) . '/';
         mkdir($dir, 0700);
-        $vendor = getenv('MATRIX_VENDOR') ?: APP_HOME . 'vendor';
+        $vendor = getenv('MATRIX_VENDOR');
         $defines = '';
 
         foreach ($constants as $name => $value) {

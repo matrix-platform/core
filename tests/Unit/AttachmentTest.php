@@ -197,12 +197,6 @@ class AttachmentTest extends TestCase {
     }
 
     public function testWebRequestCannotMoveServerLocalFiles() {
-        $cgi = getenv('PHP_CGI') ?: dirname(PHP_BINARY) . '/php-cgi';
-
-        if (!is_executable($cgi)) {
-            $this->markTestSkipped('php-cgi is not installed');
-        }
-
         $dir = self::temp();
 
         try {
@@ -262,7 +256,7 @@ class AttachmentTest extends TestCase {
                 'CONTENT_LENGTH' => (string) strlen($body),
             ];
 
-            $process = proc_open([$cgi, '-d', 'file_uploads=1'], [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']], $pipes, "{$dir}/web", $env);
+            $process = proc_open(['php-cgi', '-d', 'file_uploads=1'], [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']], $pipes, "{$dir}/web", $env);
             fwrite($pipes[0], $body);
             fclose($pipes[0]);
             $output = stream_get_contents($pipes[1]);

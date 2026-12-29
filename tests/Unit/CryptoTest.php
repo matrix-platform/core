@@ -159,7 +159,7 @@ class CryptoTest extends TestCase {
         $dir = sys_get_temp_dir() . '/matrix-test-race-' . bin2hex(random_bytes(4)) . '/';
         mkdir($dir, 0700);
         $script = $dir . 'race.php';
-        $vendor = getenv('MATRIX_VENDOR') ?: APP_HOME . 'vendor';
+        $vendor = getenv('MATRIX_VENDOR');
 
         file_put_contents($script, sprintf('<?php
 define("APP_HOME", %s); define("APP_DATA", %s); define("RESOURCE_FOLDERS", ["core" => APP_HOME]); define("LANGUAGE", "tw"); define("LANGUAGES", ["tw"]);
