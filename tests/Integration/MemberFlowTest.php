@@ -107,6 +107,7 @@ class MemberFlowTest extends DatabaseTestCase {
         return [
             'expired code' => [['time' => 1000000000], [], 'error.verification-code-timeout'],
             'weak password' => [[], ['password' => 'abc', 'confirm' => 'abc'], 'error.invalid-password'],
+            'array password' => [[], ['password' => ['Pass1234'], 'confirm' => ['Pass1234']], 'error.invalid-password'],
             'confirm mismatch' => [[], ['confirm' => 'Pass12345'], 'error.password-not-confirmed'],
         ];
     }
@@ -155,6 +156,7 @@ class MemberFlowTest extends DatabaseTestCase {
     public function rejectedResets() {
         return [
             'weak password' => [['password' => 'abc', 'confirm' => 'abc'], 'error.invalid-password'],
+            'array password' => [['password' => ['Fresh123'], 'confirm' => ['Fresh123']], 'error.invalid-password'],
             'confirm mismatch' => [['confirm' => 'Other123'], 'error.password-not-confirmed'],
         ];
     }

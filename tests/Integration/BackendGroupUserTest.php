@@ -138,6 +138,15 @@ class BackendGroupUserTest extends AbstractBackendTest {
         $this->assertSame(['member' => ['query' => 1]], load_data("permission/User/{$json['data']['id']}"));
     }
 
+    public function testPasswordMustBeText() {
+        $this->actingAs(1);
+
+        $json = $this->send('/backend/user/insert', ['username' => 'eve', 'password' => ['Eve12345'], 'begin_date' => '2020-01-01', 'disabled' => 'false'])->json();
+
+        $this->assertSame(['password:string'], $this->errors($json));
+        $this->assertSame(0, (int) $this->value("SELECT COUNT(*) FROM base_user WHERE username = 'eve'"));
+    }
+
     public function testUserDeleteRevokesPermissions() {
         $this->actingAs(1);
         $this->exec("INSERT INTO base_user (id, username, begin_date, disabled) VALUES (6000, 'temp', '2020-01-01', FALSE)");

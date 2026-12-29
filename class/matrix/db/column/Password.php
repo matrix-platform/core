@@ -12,6 +12,7 @@ class Password {
             'listStyle' => 'hidden',
             'searchStyle' => false,
             'unordered' => true,
+            'validation' => 'string',
         ];
     }
 

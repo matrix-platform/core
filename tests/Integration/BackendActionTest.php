@@ -202,6 +202,7 @@ class BackendActionTest extends AbstractBackendTest {
         return [
             'empty' => [[], ['current', 'password', 'confirm']],
             'wrong current' => [['current' => 'nope', 'password' => 'Changed1', 'confirm' => 'Changed1'], ['current']],
+            'array' => [['current' => 'Current1', 'password' => ['Changed1'], 'confirm' => ['Changed1']], ['password']],
             'mismatch' => [['current' => 'Current1', 'password' => 'Changed1', 'confirm' => 'Changed2'], ['confirm']],
         ];
     }

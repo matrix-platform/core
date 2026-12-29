@@ -26,7 +26,7 @@ class Register extends Controller {
 
         $password = @$form['password'];
 
-        if (!$this->validatePassword($password)) {
+        if (!is_string($password) || !$this->validatePassword($password)) {
             return ['error' => 'error.invalid-password'];
         }
 

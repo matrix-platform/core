@@ -24,6 +24,8 @@ return new class() extends matrix\web\UserController {
 
         if ($password === null) {
             $errors[] = ['name' => 'password', 'type' => 'required'];
+        } else if (!is_string($password)) {
+            $errors[] = ['name' => 'password', 'type' => 'string'];
         }
 
         $confirm = @$form['confirm'];

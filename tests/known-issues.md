@@ -40,3 +40,4 @@
 | F-10 | url 驗證器接受 `javascript://`、`data://`，輸出成連結時會執行程式 | 拒絕 `javascript`、`data`、`vbscript` | `ValidatorTest::testValidatorAcceptsAndRejects` |
 | F-11 | 舊版 Twig 在 `include(template_from_string(…), sandboxed = true)` 內可用 `{% use %}` 執行沙箱外的區塊 | `use` 比照 `extends`，執行時再檢查一次 | `TwigSandboxTest::testSandboxExtensionCanBeDisabledForTrustedTemplates` |
 | F-12 | 修改密碼失敗時，`current`、`confirm` 欄位的密碼原文寫進記錄檔 | 加入遮蔽名單，名單移到 `cfg/system.php` 的 `masked-fields`、`masked-keywords`，網站可以覆寫 | `LogMaskTest::testFieldsAreConfigurable` |
+| F-13 | 密碼送陣列時存成「Array」的雜湊 | `Password` 欄位、修改密碼、會員註冊與重設密碼都只接受文字 | `BackendGroupUserTest::testPasswordMustBeText`、`BackendActionTest::testChangePasswordRejections`、`MemberFlowTest` |
