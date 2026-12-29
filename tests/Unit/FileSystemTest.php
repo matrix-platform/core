@@ -164,6 +164,8 @@ class FileSystemTest extends TestCase {
             '2026\\secret.json',
             "secret.json\0",
             "\0",
+            "\xFF",
+            "2026/\xC0\xAE",
         ];
 
         foreach ($paths as $path) {

@@ -302,7 +302,8 @@ function load_data($name) {
 }
 
 function load_file_data($path) {
-    if (is_string($path) && preg_match('/(^|\/)\.\.(\/|$)|^\/|[\\\\\x00]/', $path)) {
+    // 不合法的 UTF-8 不能查詢資料庫
+    if (is_string($path) && (preg_match('/(^|\/)\.\.(\/|$)|^\/|[\\\\\x00]/', $path) || !preg_match('//u', $path))) {
         return null;
     }
 
@@ -410,8 +411,17 @@ function mask_sensitive($data) {
         return $data;
     }
 
+    $names = function ($value) {
+        return preg_split('/[\s|]+/', strtolower(is_array($value) ? implode('|', $value) : $value), 0, PREG_SPLIT_NO_EMPTY);
+    };
+
+    $fields = $names(cfg('system.masked-fields') ?? '');
+    $keywords = $names(cfg('system.masked-keywords') ?? '');
+
     foreach ($data as $key => $value) {
-        if (is_string($key) && $value !== null && preg_match('/pass|pwd|secret|token|code|otp|captcha|^(data|key)$/i', $key)) {
+        $name = strtolower($key);
+
+        if (is_string($key) && $value !== null && (in_array($name, $fields, true) || str_replace($keywords, '', $name) !== $name)) {
             $data[$key] = '***';
         } elseif (is_array($value)) {
             $data[$key] = mask_sensitive($value);

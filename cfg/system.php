@@ -28,6 +28,13 @@ return [
 
     'legacy-decrypt' => true,
 
+    // 寫入記錄檔前要遮蔽的欄位，以 | 分隔，不分大小寫。網站覆寫時會取代整個值，要連同這裡的預設一起列出
+    // 名稱完全相同（screct 是 cfg/sms.php 的欄位名稱）
+    'masked-fields' => 'confirm|current|data|key|screct',
+
+    // 名稱含有這些字
+    'masked-keywords' => 'captcha|code|otp|pass|pwd|secret|token',
+
     'max-thumb-size' => 1920,
 
     'sms-cooldown' => 60,
