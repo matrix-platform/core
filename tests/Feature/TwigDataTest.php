@@ -86,10 +86,6 @@ class TwigDataTest extends DatabaseTestCase {
     }
 
     public function testBlocksMergeExtraFieldsAndItems() {
-        if (PHP_VERSION_ID >= 80100) {
-            $this->markTestSkipped('BUG: F-14 區塊的 extra 是空值時，PHP 8.1 以上有棄用訊息');
-        }
-
         $field = new class() {
             public function multilingual() {
                 return true;

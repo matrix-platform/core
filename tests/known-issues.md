@@ -4,9 +4,7 @@
 
 ## 未修正
 
-| 編號 | 問題 | 測試 | 狀態 |
-|---|---|---|---|
-| F-14 | 區塊或區塊項目的 `extra` 是空值時，`blocks()` 把 null 傳給 `json_decode()`，PHP 8.1 以上產生棄用訊息，結果仍正確（`include/twig/function/blocks.php:14`、`:41`） | `TwigDataTest::testBlocksMergeExtraFieldsAndItems`（只在 PHP 8.1 以上略過） | 未修 |
+（無）
 
 ## 已修正
 
@@ -43,3 +41,4 @@
 | F-11 | 舊版 Twig 在 `include(template_from_string(…), sandboxed = true)` 內可用 `{% use %}` 執行沙箱外的區塊 | `use` 比照 `extends`，執行時再檢查一次 | `TwigSandboxTest::testSandboxExtensionCanBeDisabledForTrustedTemplates` |
 | F-12 | 修改密碼失敗時，`current`、`confirm` 欄位的密碼原文寫進記錄檔 | 加入遮蔽名單，名單移到 `cfg/system.php` 的 `masked-fields`、`masked-keywords`，網站可以覆寫 | `LogMaskTest::testFieldsAreConfigurable` |
 | F-13 | 密碼送陣列時存成「Array」的雜湊 | `Password` 欄位、修改密碼、會員註冊與重設密碼都只接受文字 | `BackendGroupUserTest::testPasswordMustBeText`、`BackendActionTest::testChangePasswordRejections`、`MemberFlowTest` |
+| F-14 | 區塊或區塊項目的 `extra` 是空值時，`blocks()` 把 null 傳給 `json_decode()`，PHP 8.1 以上產生棄用訊息 | 空值改傳空字串 | `TwigDataTest::testBlocksMergeExtraFieldsAndItems` |

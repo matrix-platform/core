@@ -11,7 +11,7 @@ return new Twig\TwigFunction('blocks', function ($page) {
             $modules[$block['id']] = load_cfg("sub-module/{$module['sub-module']}");
         }
 
-        $extra = json_decode($block['extra'], true);
+        $extra = json_decode($block['extra'] ?? '', true);
 
         if ($extra) {
             foreach ($module['fields'] as $name => $field) {
@@ -35,7 +35,7 @@ return new Twig\TwigFunction('blocks', function ($page) {
     }
 
     foreach (model('BlockItem')->query(['block_id' => array_keys($blocks)]) as $item) {
-        $extra = json_decode($item['extra'], true);
+        $extra = json_decode($item['extra'] ?? '', true);
 
         if ($extra) {
             foreach ($modules[$item['block_id']]['fields'] as $name => $field) {
