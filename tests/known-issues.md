@@ -60,3 +60,5 @@
 | W-6 | 超出檔案大小或前後顛倒的 `Range` 造成錯誤，`0-0` 被當成沒有結尾 | 範圍不合理時回 416，結尾為 0 時照實處理 | `AttachmentTest::testRangeRequests` |
 | W-7 | `/images/` 的路徑夾帶換行時，轉址標頭產生警告 | 含控制字元時回 404 | `FilesImagesControllerTest::testImagePathWithControlCharactersIs404` |
 | F-18 | 兩個行程同時建立同一個資料夾時，`create_folder()` 產生警告並混入輸出 | 已被其他行程建立時視為成功；真的無法建立時仍發出警告 | `CryptoTest::testConcurrentKeyGenerationYieldsSingleKey`、`FileSystemTest::testFolderThatCannotBeCreatedIsReported` |
+| F-19 | 請求沒有 `Accept` 或 `User-Agent` 標頭時，PHP 8.1 以上產生棄用訊息 | 沒有標頭時視為不支援 WebP | `FunctionsResourceTest::testWebpSupportDetection` |
+| F-20 | 區塊或區塊項目的 `extra` 是空值時，後台編輯畫面在 PHP 8 以上回應 500 | 空值視為沒有額外欄位 | `BackendPageBlockTest::testBlockAndItemWithoutExtraOpen` |

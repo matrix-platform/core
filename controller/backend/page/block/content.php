@@ -28,7 +28,7 @@ return new class('Block') extends matrix\web\backend\GetController {
         $this->prefix($prefix);
         $this->module(load_cfg($prefix));
 
-        $result['data'] = array_merge($data, json_decode($data['extra'], true));
+        $result['data'] = array_merge($data, json_decode($data['extra'] ?? '', true) ?: []);
 
         return $result;
     }

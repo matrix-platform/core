@@ -122,6 +122,15 @@ class BackendPageBlockTest extends BackendTestCase {
         $this->assertSame('Block', $data['title']);
     }
 
+    public function testBlockAndItemWithoutExtraOpen() {
+        $this->actingAs(1);
+        $block = $this->block('hero', ['extra' => null]);
+        $item = $this->seed('BlockItem', ['block_id' => $block['id'], 'title' => 'Slide', 'extra' => null]);
+
+        $this->assertSame('Block', $this->send("/backend/page/block/{$block['id']}")->json()['data']['title']);
+        $this->assertSame('Slide', $this->send("/backend/page/block/item/{$item['id']}")->json()['data']['title']);
+    }
+
     public function testBlockFormAddsModuleFieldsAndDropsExcluded() {
         $this->actingAs(1);
         $controller = $this->route("/backend/page/block/{$this->block()['id']}");

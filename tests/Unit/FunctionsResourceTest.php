@@ -206,6 +206,7 @@ class FunctionsResourceTest extends TestCase {
             [['HTTP_ACCEPT' => 'text/html,image/webp,*/*', 'HTTP_USER_AGENT' => 'x'], true],
             [['HTTP_ACCEPT' => '*/*', 'HTTP_USER_AGENT' => 'Mozilla/5.0 Chrome/120.0'], true],
             [['HTTP_ACCEPT' => 'image/png', 'HTTP_USER_AGENT' => 'Mozilla/5.0 Firefox/60'], false],
+            [['HTTP_ACCEPT' => null, 'HTTP_USER_AGENT' => null], false],
         ];
     }
 
