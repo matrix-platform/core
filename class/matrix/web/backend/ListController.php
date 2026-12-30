@@ -26,6 +26,10 @@ class ListController extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'open';
+    }
+
     public function available() {
         $relation = $this->getParentRelation();
 

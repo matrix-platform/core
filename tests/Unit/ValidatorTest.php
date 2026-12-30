@@ -27,7 +27,7 @@ class ValidatorTest extends TestCase {
             ['boolean', [], [true, false, '1', '0', 'true', 'false', 'on', 'off', 'yes', 'no', 1, 0], ['2', 'abc', 2, []]],
             ['integer', [], ['0', '-12', 7, '+3'], ['1.5', '1e3', 'abc', '', '012', []]],
             ['double', [], ['0', '-1.5', '1e3', 2.25, 3], ['abc', '', '1,5', '1.2.3', []]],
-            ['email', [], ['wang.xiaoming@example.test', 'a+tag@example.test'], ['a@', '@example.test', 'a b@example.test', 'plain', '', "a@example.test\n"]],
+            ['email', [], ['wang.xiaoming@example.test', 'a+tag@example.test', "o'brien@example.test"], ['"a,evil@evil.example,b"@example.test', '"a;b"@example.test', '"a b"@example.test', '"a"@example.test', 'a@example.test,b@example.test', 'a@', '@example.test', 'a b@example.test', 'plain', '', "a@example.test\n"]],
             ['ip', [], ['127.0.0.1', '::1', '2001:db8::1'], ['256.0.0.1', '1.2.3', 'localhost', '', "127.0.0.1\n"]],
             ['url', [], ['http://example.test/a?b=1', 'https://127.0.0.1:9/', 'line://ti/p/x'], ['example.test', '//example.test', 'http://', '', 'http://a b', 'javascript://example.test/%0aalert(1)', 'JavaScript://example.test/', 'data://text/html,x', 'vbscript://x/']],
             ['date', [], ['2026-01-31', '2024-02-29'], ['2026-02-29', '2026-13-01', '2026-1-5', '2026/01/31', '', '2026-01-31 00:00']],

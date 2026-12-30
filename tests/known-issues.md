@@ -4,7 +4,14 @@
 
 ## 未修正
 
-（無）
+下列是已決定接受的風險，不修改程式。
+
+| 編號 | 問題 | 決定（2026-12-30） | 測試 |
+|---|---|---|---|
+| B-9 | 有「使用者」或「群組」修改權限的帳號，可以替自己加上其他權限，或重設其他管理帳號的密碼 | 這兩項權限視同管理者，只發給信任的人 | 無（已接受的風險） |
+| B-10 | 檔案資訊與私密檔案只檢查登入，任一後台帳號知道網址就能讀取 | 目前沒有網站使用私密檔案存放需要分權限的資料。**日後使用前要先補上下載權限**；buckleman 已在使用 | 無（已接受的風險） |
+| B-11 | 只有寄信記錄查詢權限的帳號，也可以重寄信件 | 收件者與內容不能更改，影響有限 | 無（已接受的風險） |
+| B-12 | 「系統設定」頁會顯示寄信密碼等設定值 | 「系統設定」權限只發給信任的人 | 無（已接受的風險） |
 
 ## 已修正
 
@@ -42,3 +49,14 @@
 | F-12 | 修改密碼失敗時，`current`、`confirm` 欄位的密碼原文寫進記錄檔 | 加入遮蔽名單，名單移到 `cfg/system.php` 的 `masked-fields`、`masked-keywords`，網站可以覆寫 | `LogMaskTest::testFieldsAreConfigurable` |
 | F-13 | 密碼送陣列時存成「Array」的雜湊 | `Password` 欄位、修改密碼、會員註冊與重設密碼都只接受文字 | `BackendGroupUserTest::testPasswordMustBeText`、`BackendActionTest::testChangePasswordRejections`、`MemberFlowTest` |
 | F-14 | 區塊或區塊項目的 `extra` 是空值時，`blocks()` 把 null 傳給 `json_decode()`，PHP 8.1 以上產生棄用訊息 | 空值改傳空字串 | `TwigDataTest::testBlocksMergeExtraFieldsAndItems` |
+| W-5 | 網頁請求把 HTTP 方法寫成 `cli`，未登入就能執行 `/console/*` 的指令 | 主控台 controller 只在 `PHP_SAPI` 為 `cli` 時可用 | `ResponseSendTest::testConsoleCommandsCannotBeReachedOverHttp` |
+| F-15 | `email` 驗證器接受引號內的逗號、分號、空白，寄信時拆成多個收件者 | 拒絕含引號、逗號、分號、空白的地址 | `ValidatorTest::testValidatorAcceptsAndRejects` |
+| B-13 | 管理者點別人給的連結，後台首次載入時直接執行網址指向的新增、修改、刪除或自訂動作 | 首次開啟網址帶 `Matrix-Entry`：標準頁面照常開啟，標準寫入不執行並回首頁，自訂 controller 先詢問。controller 可覆寫 `entry()` | `BackendEntryTest`、backend-adminlte 的 `navigation.test.mjs`「由網址開啟：…」 |
+| F-16 | 信件樣板可讀到寄信主機、帳號、密碼，並寄出或留在寄信記錄 | 樣板只拿得到 `from`、`sender`，其他寄信設定都移除 | `FnMailSmsTest::testTemplatesCannotReadMailerSettings`、`testQueuedTemplatesCannotReadTheEncryptionKey` |
+| B-14 | 標籤編輯可以改寫任何語系檔（含信件樣板的收件者），名稱 `.x` 會把整個語系資料夾改名，內容可夾帶程式 | 檢查名稱格式；只開放 `backend.label-bundles` 列出的語系檔；存檔與執行 Twig 後以 HTML Purifier 移除會執行程式的內容 | `BackendActionTest::testLabelsOutsideTheListCannotBeOpenedOrChanged`、`testDangerousHtmlIsRemovedFromLabels`、`TwigExtensionTest::testRenderedLabelCannotProduceScripts` |
+| B-15 | 批次刪除遇到不存在的資料就停止，前面的已刪、後面的沒刪，卻顯示成功 | 有一筆不存在就全部不刪，提示重新整理 | `BackendWriteTest::testDeleteRemovesNothingWhenOneRowIsMissing` |
+| B-16 | 後台帳號的密碼沒有任何規則 | 新增 `backend.password-pattern`，預設與前台相同；新增帳號、重設密碼、修改密碼都檢查 | `BackendGroupUserTest::testWeakPasswordIsRejectedWhenCreatingAccounts`、`testWeakPasswordIsRejectedWhenResettingAccounts`、`BackendActionTest::testChangePasswordRejections` |
+| F-17 | 像素很大的圖片縮圖時記憶體不足，整頁 500 | 縮圖前估算記憶體，不夠就使用原圖 | `FnImageTest::testLargeImageIsServedAsIsWhenMemoryIsShort` |
+| W-6 | 超出檔案大小或前後顛倒的 `Range` 造成錯誤，`0-0` 被當成沒有結尾 | 範圍不合理時回 416，結尾為 0 時照實處理 | `AttachmentTest::testRangeRequests` |
+| W-7 | `/images/` 的路徑夾帶換行時，轉址標頭產生警告 | 含控制字元時回 404 | `FilesImagesControllerTest::testImagePathWithControlCharactersIs404` |
+| F-18 | 兩個行程同時建立同一個資料夾時，`create_folder()` 產生警告並混入輸出 | 已被其他行程建立時視為成功；真的無法建立時仍發出警告 | `CryptoTest::testConcurrentKeyGenerationYieldsSingleKey`、`FileSystemTest::testFolderThatCannotBeCreatedIsReported` |

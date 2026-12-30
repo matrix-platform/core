@@ -46,6 +46,10 @@ return [
     'resend-success' => '重发成功',
     'save-success' => '储存成功',
 
+    'confirm-entry' => '打开确认',
+    'confirm-entry-message' => '这个链接要打开下列功能，是否继续？如果不是您自己要打开的，请按取消。',
+    'confirm-entry-submit' => '继续',
+
     'confirm-delete' => '删除确认',
     'confirm-delete-message' => '您确定要删除资料吗？',
 

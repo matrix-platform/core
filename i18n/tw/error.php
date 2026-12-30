@@ -10,6 +10,10 @@ return [
 
     'delete-failed' => '刪除失敗',
 
+    'delete-outdated' => '部分資料已不存在，沒有刪除任何資料，請重新整理後再試',
+
+    'entry-denied' => '這個連結會修改資料，不能直接開啟',
+
     'inconsistent-passwords' => '兩次輸入的密碼不一致',
 
     'insert-failed' => '儲存失敗',
@@ -29,6 +33,8 @@ return [
     'invalid-mobile' => '手機號碼格式錯誤',
 
     'invalid-password' => '無效的密碼格式',
+
+    'label-not-editable' => '這段文字不能在這裡修改',
 
     'login-failed' => '帳號或密碼錯誤，或嘗試次數過多，請稍後再試',
 

@@ -191,4 +191,24 @@ class TwigExtensionTest extends TestCase {
         $this->assertNull($object->anything());
     }
 
+    public function testRenderedLabelCannotProduceScripts() {
+        $label = load_resource('include/twig/function/label.php')->getCallable();
+        $templates = [
+            '{{ "\x3cimg src=x onerror=alert(1)\x3e" }}',
+            '{{ name|raw }}',
+            '{% autoescape false %}{{ name }}{% endautoescape %}',
+        ];
+
+        foreach ($templates as $template) {
+            set_i18n('label.probe', $template);
+
+            $html = (string) $label('label.probe', null, ['name' => '<img src=x onerror=alert(1)>']);
+
+            $this->assertStringNotContainsString('onerror', $html, $template);
+        }
+
+        set_i18n('label.probe', '共 {{ count }} 筆 <b>{{ name }}</b>');
+        $this->assertSame('<span data-edit="label.probe">共 3 筆 <b>A&amp;B</b></span>', (string) $label('label.probe', null, ['count' => 3, 'name' => 'A&B']));
+    }
+
 }

@@ -14,6 +14,10 @@ class UpdateController extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'deny';
+    }
+
     public function available() {
         if ($this->method() === 'POST') {
             $pattern = preg_quote($this->name(), '/');

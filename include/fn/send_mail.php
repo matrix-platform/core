@@ -19,12 +19,14 @@ return new class() {
             $options['to'] = $options['sandbox'];
         }
 
+        $data = $this->templateData($options);
+
         $log = [
             'mailer' => $options['mailer'],
             'sender' => $options['sender'] ?? $options['username'],
             'receiver' => $options['to'],
-            'subject' => render($options['subject'], $options, false),
-            'content' => render($options['content'], $options),
+            'subject' => render($options['subject'], $data, false),
+            'content' => render($options['content'], $data),
         ];
 
         if (@$options['async']) {
@@ -49,12 +51,14 @@ return new class() {
     }
 
     private function queue($options) {
+        $data = $this->templateData($options);
+
         $log = model('MailLog')->insert([
             'mailer' => $options['queue'],
             'sender' => $options['from'],
             'receiver' => $options['to'],
-            'subject' => render($options['subject'], $options, false),
-            'content' => render($options['content'], $options),
+            'subject' => render($options['subject'], $data, false),
+            'content' => render($options['content'], $data),
         ]);
 
         if ($log) {
@@ -78,6 +82,15 @@ return new class() {
         }
 
         return false;
+    }
+
+    // 樣板可由後台修改，內容又會寄出並留在寄信記錄，不能讀到寄信設定（主機、帳號、密碼）
+    private function templateData($options) {
+        $settings = load_cfg($options['mailer']) ?: [];
+
+        unset($settings['from'], $settings['sender']);
+
+        return array_diff_key($options, $settings);
     }
 
 };

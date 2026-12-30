@@ -134,4 +134,38 @@ class FnImageTest extends TestCase {
         $this->assertSame([1, 1], array_slice(self::size(Func::optimize_image(self::image('x.png', 600, 200), 1, 100)), 0, 2));
     }
 
+    public function testLargeImageIsServedAsIsWhenMemoryIsShort() {
+        // 縮圖約需 3000 × 2000 × 8 = 48MB
+        $data = self::image('big.png', 3000, 2000);
+        $limit = ini_set('memory_limit', (string) (memory_get_usage(true) + (30 << 20)));
+
+        try {
+            $file = Func::optimize_image($data, 100);
+        } finally {
+            ini_set('memory_limit', $limit);
+        }
+
+        $this->assertSame('2026/big.png', $file);
+        $this->assertSame('2026/big.png.100.png', Func::optimize_image($data, 100));
+    }
+
+    public function testMemoryIsUsedWhenThereIsEnough() {
+        $data = self::image('fit.png', 3000, 2000);
+        $limit = ini_set('memory_limit', (string) (memory_get_usage(true) + (64 << 20)));
+
+        try {
+            $file = Func::optimize_image($data, 100);
+        } finally {
+            ini_set('memory_limit', $limit);
+        }
+
+        $this->assertSame('2026/fit.png.100.png', $file);
+    }
+
+    public function testUnlimitedMemoryAlwaysResizes() {
+        ini_set('memory_limit', '-1');
+
+        $this->assertSame('2026/u.png.10.png', Func::optimize_image(self::image('u.png', 40, 40), 10));
+    }
+
 }

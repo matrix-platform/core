@@ -28,11 +28,18 @@ if ($type !== 'application/pdf') {
 
 if (preg_match("/^bytes=([\d]+)-([\d]*)$/", $_SERVER['HTTP_RANGE'] ?? '', $matches)) {
     $begin = intval($matches[1]);
-    $end = $matches[2] ? intval($matches[2]) : ($begin + (1024 * 1024) - 1);
+    $end = $matches[2] === '' ? null : intval($matches[2]);
 
-    if ($end >= $size) {
-        $end = $size - 1;
+    if ($begin >= $size || ($end !== null && $end < $begin)) {
+        $controller->response()->status(416)->headers($headers + [
+            'Content-Range' => "bytes */{$size}",
+            'Content-Length' => 0,
+        ]);
+
+        return;
     }
+
+    $end = min($end ?? ($begin + (1024 * 1024) - 1), $size - 1);
 
     $length = $end - $begin + 1;
 

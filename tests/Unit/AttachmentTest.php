@@ -434,4 +434,45 @@ class AttachmentTest extends TestCase {
         $this->assertSame(['view' => '404.php'], $process->call($controller));
     }
 
+    /**
+     * @dataProvider ranges
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testRangeRequests($range, $status, $body, $contentRange) {
+        self::defineHomes();
+
+        list($response, $output) = self::viewHeaders('a.txt', 'text/plain', '0123456789', $range);
+
+        $this->assertSame($status, $response->status());
+        $this->assertSame($body, $output);
+        $this->assertSame($contentRange, $response->headers()['Content-Range']);
+        $this->assertSame(strlen($body), $response->headers()['Content-Length']);
+    }
+
+    public function ranges() {
+        return [
+            'first byte' => ['bytes=0-0', 206, '0', 'bytes 0-0/10'],
+            'middle' => ['bytes=2-4', 206, '234', 'bytes 2-4/10'],
+            'open end' => ['bytes=7-', 206, '789', 'bytes 7-9/10'],
+            'end beyond size' => ['bytes=7-99', 206, '789', 'bytes 7-9/10'],
+            'begin at size' => ['bytes=10-', 416, '', 'bytes */10'],
+            'begin beyond size' => ['bytes=99-100', 416, '', 'bytes */10'],
+            'reversed' => ['bytes=5-3', 416, '', 'bytes */10'],
+            'huge' => ['bytes=99999999999999999999-', 416, '', 'bytes */10'],
+        ];
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testRangeOfEmptyFileIsNotSatisfiable() {
+        self::defineHomes();
+
+        list($response, $output) = self::viewHeaders('a.txt', 'text/plain', '', 'bytes=0-');
+
+        $this->assertSame([416, ''], [$response->status(), $output]);
+    }
+
 }

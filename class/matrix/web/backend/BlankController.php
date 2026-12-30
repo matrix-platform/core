@@ -13,6 +13,10 @@ class BlankController extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'open';
+    }
+
     protected function wrap() {
         return $this->wrapParentId(parent::wrap());
     }

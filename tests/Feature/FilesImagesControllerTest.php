@@ -145,4 +145,17 @@ class FilesImagesControllerTest extends DatabaseTestCase {
         $this->assertSame('20000101/none', $this->thumbnail('', '20000101/none'));
     }
 
+    public function testImagePathWithControlCharactersIs404() {
+        foreach ([true, false] as $optimize) {
+            set_cfg('system.image-optimization', $optimize);
+
+            foreach (["a\r\nSet-Cookie: x=1", "a\nb", "a\0b"] as $path) {
+                $response = $this->request('/images/' . base64_urlencode($path));
+
+                $this->assertSame(404, $response->status(), json_encode($path));
+                $this->assertNull($response->redirect());
+            }
+        }
+    }
+
 }

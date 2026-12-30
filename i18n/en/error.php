@@ -10,6 +10,10 @@ return [
 
     'delete-failed' => 'Delete Failed',
 
+    'delete-outdated' => 'Some of the data no longer exists. Nothing was deleted. Please refresh and try again.',
+
+    'entry-denied' => 'This link would modify data and cannot be opened directly',
+
     'inconsistent-passwords' => 'Inconsistent Passwords',
 
     'insert-failed' => 'Save Failed',
@@ -29,6 +33,8 @@ return [
     'invalid-mobile' => 'Invalid Mobile',
 
     'invalid-password' => 'Invalid Password',
+
+    'label-not-editable' => 'This text cannot be edited here',
 
     'login-failed' => 'Incorrect username or password, or too many attempts. Please try again later.',
 

@@ -13,7 +13,8 @@ class Controller {
     }
 
     public function available() {
-        if ($this->method() === 'cli') {
+        // 請求方法由用戶端決定，網頁請求也能送出 cli
+        if (PHP_SAPI === 'cli' && $this->method() === 'cli') {
             $pattern = preg_quote($this->name(), '/');
 
             return preg_match("/^{$pattern}(\/.+)?$/", $this->path());

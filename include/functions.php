@@ -86,8 +86,12 @@ function create_folder($path) {
 
         $mode = cfg('system.folder-mode') ?: '0777';
 
-        mkdir($path, 0700);
-        chmod($path, is_string($mode) ? octdec($mode) : intval($mode));
+        // 其他行程可能剛好先建立了同一個資料夾
+        if (@mkdir($path, 0700)) {
+            chmod($path, is_string($mode) ? octdec($mode) : intval($mode));
+        } else if (!is_dir($path)) {
+            trigger_error("Unable to create folder: {$path}", E_USER_WARNING);
+        }
     }
 
     return $path;

@@ -20,6 +20,11 @@ return new class() extends matrix\web\Controller {
         $path = array_pop($args);
         $file = base64_urldecode($path);
 
+        // 換行等控制字元不能放進轉址的標頭
+        if (preg_match('/[[:cntrl:]]/', $file)) {
+            return ['view' => '404.php'];
+        }
+
         if (cfg('system.image-optimization')) {
             $width = $this->snap(intval(array_shift($args)));
             $height = $this->snap(intval(array_shift($args)));

@@ -16,6 +16,10 @@ class SearchController extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'open';
+    }
+
     public function getColumns() {
         if ($this->columns === null) {
             $this->columns = $this->table()->getColumns($this->columns());

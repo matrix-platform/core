@@ -46,6 +46,10 @@ return [
     'resend-success' => 'Resend Successfully',
     'save-success' => 'Save Successfully',
 
+    'confirm-entry' => 'Open Confirmation',
+    'confirm-entry-message' => 'This link is about to open the following function. Continue? If you did not intend to open it, press Cancel.',
+    'confirm-entry-submit' => 'Continue',
+
     'confirm-delete' => 'Delete Confirmation',
     'confirm-delete-message' => 'Are you sure to delete the data?',
 

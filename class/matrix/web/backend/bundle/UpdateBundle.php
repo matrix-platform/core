@@ -14,6 +14,10 @@ class UpdateBundle extends Controller {
         $this->values = ['view' => 'backend/save-success.php'];
     }
 
+    public function entry() {
+        return 'deny';
+    }
+
     public function available() {
         if ($this->method() === 'POST') {
             $info = pathinfo($this->name());

@@ -323,4 +323,26 @@ while (($line = fgets($client)) !== false) {
         $this->assertSame(2, (int) Func::count_sms(['receiver' => '0911111111'], 600));
     }
 
+    public function testTemplatesCannotReadMailerSettings() {
+        $template = '{{ host }}|{{ port }}|{{ username }}|{{ password }}|{{ sandbox }}|{{ from }}|{{ sender }}|{{ no }}';
+
+        Func::send_mail(self::mail(['async' => true, 'username' => 'svc', 'password' => 'smtp-secret', 'subject' => $template, 'content' => $template]));
+
+        $log = $this->rows('base_mail_log')[0];
+
+        $this->assertSame('|||||測試商店|shop@example.test|A001', $log['subject']);
+        $this->assertSame('|||||測試商店|shop@example.test|A001', $log['content']);
+    }
+
+    public function testQueuedTemplatesCannotReadTheEncryptionKey() {
+        FnMailSmsStream::$response = '{"success":true}';
+
+        Func::send_mail(self::mail(['queue' => 'fakefn://queue/add', 'username' => 'svc', 'password' => 'queue-secret', 'subject' => 'x{{ password }}', 'content' => 'x{{ password }}{{ queue }}']));
+
+        $log = $this->rows('base_mail_log')[0];
+
+        $this->assertSame(['x', 'x'], [$log['subject'], $log['content']]);
+        $this->assertNotNull(Func::decrypt(json_decode(FnMailSmsStream::$requests[0]['http']['content'], true)['data'], 'queue-secret'));
+    }
+
 }

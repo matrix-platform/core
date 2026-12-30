@@ -10,6 +10,10 @@ return [
 
     'delete-failed' => '删除失败',
 
+    'delete-outdated' => '部分数据已不存在，没有删除任何数据，请刷新后再试',
+
+    'entry-denied' => '这个链接会修改数据，不能直接打开',
+
     'inconsistent-passwords' => '两次输入的密码不一致',
 
     'insert-failed' => '储存失败',
@@ -29,6 +33,8 @@ return [
     'invalid-mobile' => '手机号码格式错误',
 
     'invalid-password' => '无效的密码格式',
+
+    'label-not-editable' => '这段文字不能在这里修改',
 
     'login-failed' => '账号或密码错误，或尝试次数过多，请稍后再试',
 

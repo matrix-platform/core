@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use matrix\web\backend\DeleteController;
 use Tests\Support\BackendTestCase;
 
 /**
@@ -139,6 +140,53 @@ class BackendWriteTest extends BackendTestCase {
         $this->assertCount(2, $json['list']);
         $this->assertSame('carol', $this->value('SELECT username FROM base_member'));
         $this->assertSame(1, $this->memberCount());
+    }
+
+    public function testDeleteRemovesNothingWhenOneRowIsMissing() {
+        $alice = $this->seedMember();
+        $bob = $this->seedMember(['username' => 'bob']);
+
+        $json = $this->send('/backend/member/delete', ['args' => [(string) $alice['id'], '999', (string) $bob['id']], 'confirm' => '1'])->json();
+
+        $this->assertSame('error.delete-outdated', $json['error']);
+        $this->assertSame(2, $this->memberCount());
+    }
+
+    public function testSoftDeletedRowsAreReportedAsMissing() {
+        // 網站會覆寫 delete() 改成標記刪除，資料列仍查得到
+        $alice = $this->seedMember();
+        $controller = new class('Member') extends DeleteController {
+
+            protected function delete($table, $id) {
+                $data = $table->model()->find(['id' => $id, 'disabled' => false]);
+
+                return $data ? $table->model()->update(['disabled' => true] + $data) : null;
+            }
+
+        };
+        $delete = function (array $ids) use ($controller) {
+            return $this->process(['args' => $ids, 'confirm' => '1']);
+        };
+
+        $first = $delete->call($controller->args([]), [(string) $alice['id'], (string) $alice['id']]);
+        $second = $delete->call($controller, [(string) $alice['id']]);
+
+        $this->assertTrue($first['success']);
+        $this->assertSame('error.data-not-found', $second['error']);
+    }
+
+    public function testDeleteAcceptsRepeatedRowsAndRowsRemovedByCascade() {
+        $alice = $this->seedMember();
+        $root = $this->seed('Menu', ['title' => 'root']);
+        $child = $this->seed('Menu', ['title' => 'child', 'parent_id' => $root['id']]);
+
+        $members = $this->send('/backend/member/delete', ['args' => [(string) $alice['id'], (string) $alice['id']], 'confirm' => '1'])->json();
+        $menus = $this->send('/backend/menu/delete', ['args' => [(string) $root['id'], (string) $child['id']], 'confirm' => '1'])->json();
+
+        $this->assertTrue($members['success']);
+        $this->assertSame(0, $this->memberCount());
+        $this->assertTrue($menus['success']);
+        $this->assertSame(0, (int) $this->value('SELECT COUNT(*) FROM base_menu'));
     }
 
     /**

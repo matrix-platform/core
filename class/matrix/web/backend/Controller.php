@@ -8,7 +8,7 @@ use matrix\web\UserAuthenticator;
 
 class Controller {
 
-    use authority\Authorization, RequestHandler, Session, UserAuthenticator;
+    use authority\Authorization, EntryGuard, RequestHandler, Session, UserAuthenticator;
 
     public function __construct($values = []) {
         $this->values = $values;
@@ -24,7 +24,11 @@ class Controller {
             $menu = $this->permitted($node);
 
             if ($menu) {
-                $this->menu($menu)->node($node)->handle();
+                $this->menu($menu)->node($node);
+
+                if (!$this->intercept(i18n($menu['i18n'], ''))) {
+                    $this->handle();
+                }
             } else {
                 $this->response()->status(403);
             }

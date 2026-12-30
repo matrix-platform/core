@@ -46,6 +46,10 @@ return [
     'resend-success' => '重發成功',
     'save-success' => '儲存成功',
 
+    'confirm-entry' => '開啟確認',
+    'confirm-entry-message' => '這個連結要開啟下列功能，是否繼續？如果不是您自己要開啟的，請按取消。',
+    'confirm-entry-submit' => '繼續',
+
     'confirm-delete' => '刪除確認',
     'confirm-delete-message' => '您確定要刪除資料嗎？',
 

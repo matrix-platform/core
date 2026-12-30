@@ -10,4 +10,6 @@ return [
 
     404 => 'Not Found',
 
+    416 => 'Range Not Satisfiable',
+
 ];

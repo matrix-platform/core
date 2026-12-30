@@ -4,7 +4,7 @@ namespace matrix\web;
 
 class UserController {
 
-    use RequestHandler, Session, UserAuthenticator;
+    use backend\EntryGuard, RequestHandler, Session, UserAuthenticator;
 
     public function __construct($values = []) {
         $this->values = $values;
@@ -15,7 +15,7 @@ class UserController {
     }
 
     public function execute() {
-        if ($this->authenticate()) {
+        if ($this->authenticate() && !$this->intercept()) {
             $this->handle();
         }
     }

@@ -9,6 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^7.4|^8.0",
+        "ezyang/htmlpurifier": "^4.19",
         "filp/whoops": "^2.14",
         "intervention/image": "^2.7",
         "mhor/php-mediainfo": "^5.4",

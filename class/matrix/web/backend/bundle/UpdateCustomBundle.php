@@ -31,6 +31,10 @@ class UpdateCustomBundle extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'deny';
+    }
+
     protected function process($form) {
         return $this->save($form, $this->file(), $this->data());
     }

@@ -2,7 +2,23 @@
 
 use Intervention\Image\ImageManagerStatic;
 
-return function ($image, $width = 0, $height = 0) {
+// 實測 GD 的用量：讀入與轉正時同時有兩份原圖，縮圖時有一份原圖與兩份縮圖，每個像素 4 bytes
+$affordable = function ($source, $target) {
+    $limit = trim(ini_get('memory_limit'));
+    $units = ['K' => 1 << 10, 'M' => 1 << 20, 'G' => 1 << 30];
+    $bytes = intval($limit) * ($units[strtoupper(substr($limit, -1))] ?? 1);
+
+    // 系統的 GD 函式庫自行配置記憶體，不受 memory_limit 限制
+    if ($bytes <= 0 || !defined('GD_BUNDLED') || !GD_BUNDLED) {
+        return true;
+    }
+
+    $required = max($source * 8, $source * 4 + $target * 8) * 1.05 + (4 << 20);
+
+    return $required <= $bytes - memory_get_usage(true);
+};
+
+return function ($image, $width = 0, $height = 0) use ($affordable) {
     $data = is_array($image) ? $image : load_file_data($image);
 
     if (!$data) {
@@ -66,6 +82,14 @@ return function ($image, $width = 0, $height = 0) {
     $optimize = "{$folder}{$file}";
 
     if (!file_exists($optimize)) {
+        $source = $data['width'] * $data['height'];
+        // 寬度是轉正後的寬度，直拍的照片縮圖會比較高
+        $target = $w ? $w * $w * max($r, 1 / $r) : $source;
+
+        if (!$affordable($source, $target)) {
+            return $path;
+        }
+
         try {
             $img = ImageManagerStatic::make("{$folder}{$path}")->orientate();
 

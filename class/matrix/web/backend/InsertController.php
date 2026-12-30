@@ -15,6 +15,10 @@ class InsertController extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'deny';
+    }
+
     protected function wrap() {
         $form = $this->wrapModel(parent::wrap());
 

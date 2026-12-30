@@ -4,6 +4,8 @@ use matrix\utility\Func;
 
 return new class() extends matrix\web\UserController {
 
+    use matrix\web\backend\authority\PasswordRule;
+
     protected function init() {
         $this->view(cfg('backend.password-changed'));
     }
@@ -26,6 +28,8 @@ return new class() extends matrix\web\UserController {
             $errors[] = ['name' => 'password', 'type' => 'required'];
         } else if (!is_string($password)) {
             $errors[] = ['name' => 'password', 'type' => 'string'];
+        } else {
+            $errors = $this->validatePassword($errors, $password);
         }
 
         $confirm = @$form['confirm'];

@@ -133,4 +133,14 @@ class ResponseSendTest extends TestCase {
         $this->assertStringStartsWith('404', $headers['status'][0]);
     }
 
+    public function testConsoleCommandsCannotBeReachedOverHttp() {
+        [, $body] = $this->cgi(
+            '$c = (new matrix\cli\Controller())->name("/console/x")->path("/console/x")->method($_SERVER["REQUEST_METHOD"]);'
+            . 'echo json_encode([PHP_SAPI, $c->method(), (bool) $c->available()]);',
+            ['REQUEST_METHOD' => 'cli']
+        );
+
+        $this->assertSame('["cgi-fcgi","cli",false]', $body);
+    }
+
 }

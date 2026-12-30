@@ -206,6 +206,8 @@ class BackendActionTest extends BackendTestCase {
             'wrong current' => [['current' => 'nope', 'password' => 'Changed1', 'confirm' => 'Changed1'], ['current']],
             'array' => [['current' => 'Current1', 'password' => ['Changed1'], 'confirm' => ['Changed1']], ['password']],
             'mismatch' => [['current' => 'Current1', 'password' => 'Changed1', 'confirm' => 'Changed2'], ['confirm']],
+            'too short' => [['current' => 'Current1', 'password' => 'a1', 'confirm' => 'a1'], ['password']],
+            'no digit' => [['current' => 'Current1', 'password' => 'abcdefgh', 'confirm' => 'abcdefgh'], ['password']],
         ];
     }
 
@@ -334,6 +336,100 @@ class BackendActionTest extends BackendTestCase {
         })->call($controller);
 
         $this->assertSame(['alice'], array_column($result['data'], '.title'));
+    }
+
+    public function lockedLabels() {
+        return [
+            '信件樣板' => ['template/sms-warning.to'],
+            '不在清單內的語系檔' => ['company.name'],
+            '名稱相近的語系檔' => ['backend-locale.fileCount'],
+            '沒有語系檔名稱' => ['.x'],
+            '沒有項目名稱' => ['backend.'],
+            '沒有分隔' => ['backend'],
+            '往上層' => ['menu/../template/sms-warning.to'],
+            '絕對路徑' => ['/etc/passwd.x'],
+            '夾帶引號' => ["backend.x'] a"],
+            '換行' => ["backend.x\ny"],
+            '不是文字' => [['backend.x']],
+            '空值' => [null],
+        ];
+    }
+
+    /**
+     * @dataProvider lockedLabels
+     */
+    public function testLabelsOutsideTheListCannotBeOpenedOrChanged($name) {
+        $this->actingAs(1);
+        $folder = create_folder(APP_DATA . 'i18n/' . LANGUAGE);
+        file_put_contents("{$folder}/unit", '{"px":"保留"}');
+        set_cfg('backend.label', 'raw.php');
+
+        foreach (['label' => [], 'label/update' => ['content' => 'evil@evil.example']] as $path => $form) {
+            $json = $this->send("/backend/{$path}", ['name' => $name] + $form)->json();
+
+            $this->assertSame('error.label-not-editable', $json['error'] ?? null, $path);
+        }
+
+        $this->assertSame(['unit'], array_values(array_diff(scandir($folder), ['.', '..'])));
+        $this->assertSame(['.', '..', LANGUAGE], scandir(dirname($folder)));
+    }
+
+    public function testSitesCanAddAndRemoveEditableLabels() {
+        $this->actingAs(1);
+        set_cfg('backend.label-bundles', ['company' => true, 'page/' => true, 'unit' => false] + cfg('backend.label-bundles'));
+
+        foreach (['company.name' => true, 'page/home.title' => true, 'page.title' => false, 'unit.px' => false] as $name => $allowed) {
+            $json = $this->send('/backend/label/update', ['name' => $name, 'content' => 'x'])->json();
+
+            $this->assertSame($allowed, isset($json['success']), $name);
+        }
+    }
+
+    public function testMenuAndRemarkLabelsAreEditable() {
+        $this->actingAs(1);
+
+        foreach (['menu/common.user/new', 'table/User.username.remark', 'options/list-group.0', 'cfg/base.system.debug', 'backend.search'] as $name) {
+            $json = $this->send('/backend/label/update', ['name' => $name, 'content' => '自訂'])->json();
+            list($bundle, $key) = explode('.', $name, 2);
+
+            $this->assertTrue($json['success'], $name);
+            $this->assertSame('自訂', load_data('i18n/' . LANGUAGE . "/{$bundle}")[$key], $name);
+        }
+    }
+
+    public function testLabelContentMustBeText() {
+        $this->actingAs(1);
+
+        $json = $this->send('/backend/label/update', ['name' => 'label.title', 'content' => ['x']])->json();
+
+        $this->assertSame('error.update-failed', $json['error']);
+        $this->assertFileDoesNotExist(APP_DATA . 'i18n/' . LANGUAGE . '/label');
+    }
+
+    public function labelContents() {
+        return [
+            '文字原樣保存' => ['A & B < C > D "E"', 'A & B < C > D "E"'],
+            'Twig 語法原樣保存' => ['共 {{ count }} 筆{% if max > 1 %}，第 {{ page|raw }} 頁{% endif %}', '共 {{ count }} 筆{% if max > 1 %}，第 {{ page|raw }} 頁{% endif %}'],
+            '安全的 HTML' => ['<b>粗體</b> <a href="https://example.test/">連結</a>', '<b>粗體</b> <a href="https://example.test/">連結</a>'],
+            '樣式與圖片' => ['<img src="/img/logo.png" alt="" style="margin-bottom:28px;max-width:100%;">', '<img src="/img/logo.png" alt="" style="margin-bottom:28px;max-width:100%;" />'],
+            'HTML 內的 Twig 語法' => ['<b>{% if max > 1 %}第 {{ page }} 頁{% endif %}</b>', '<b>{% if max > 1 %}第 {{ page }} 頁{% endif %}</b>'],
+            '程式' => ['自訂<script>alert(1)</script>', '自訂'],
+            '事件屬性' => ['<img src="x" alt="" onerror="alert(1)">', '<img src="x" alt="" />'],
+            '沒有結尾的標籤' => ['<img src="x" alt="" onerror="alert(1)" ', '<img src="x" alt="" />'],
+            '程式網址' => ['<a href="javascript:alert(1)">按我</a>', '<a>按我</a>'],
+            'Twig 語法裡藏屬性' => ['<b title="{{ " onclick="alert(1)" x=" }}">x</b>', '<b title="{{">x</b>'],
+        ];
+    }
+
+    /**
+     * @dataProvider labelContents
+     */
+    public function testDangerousHtmlIsRemovedFromLabels($content, $expected) {
+        $this->actingAs(1);
+
+        $this->send('/backend/label/update', ['name' => 'label.title', 'content' => $content]);
+
+        $this->assertSame($expected, load_data('i18n/' . LANGUAGE . '/label')['title'] ?? '');
     }
 
 }

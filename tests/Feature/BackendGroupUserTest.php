@@ -149,6 +149,46 @@ class BackendGroupUserTest extends BackendTestCase {
         $this->assertSame(0, (int) $this->value("SELECT COUNT(*) FROM base_user WHERE username = 'eve'"));
     }
 
+    public function testWeakPasswordIsRejectedWhenCreatingAccounts() {
+        $this->actingAs(1);
+
+        $json = $this->send('/backend/user/insert', ['username' => 'eve', 'password' => '1', 'begin_date' => '2020-01-01', 'disabled' => 'false'])->json();
+
+        $this->assertSame([['name' => 'password', 'message' => i18n('error.invalid-password')]], $json);
+        $this->assertSame(0, (int) $this->value("SELECT COUNT(*) FROM base_user WHERE username = 'eve'"));
+    }
+
+    public function testWeakPasswordIsRejectedWhenResettingAccounts() {
+        $this->actingAs(1);
+        $this->exec("INSERT INTO base_user (id, username, password, begin_date, disabled) VALUES (6000, 'temp', 'old-hash', '2020-01-01', FALSE)");
+
+        $json = $this->send('/backend/user/update/6000', ['username' => 'temp', 'password' => 'abcdef', 'begin_date' => '2020-01-01', 'disabled' => 'false'])->json();
+
+        $this->assertSame([['name' => 'password', 'message' => i18n('error.invalid-password')]], $json);
+        $this->assertSame('old-hash', $this->value('SELECT password FROM base_user WHERE id = 6000'));
+    }
+
+    public function testAccountCanBeUpdatedWithoutChangingThePassword() {
+        $this->actingAs(1);
+        $this->exec("INSERT INTO base_user (id, username, password, begin_date, disabled) VALUES (6000, 'temp', 'old-hash', '2020-01-01', FALSE)");
+
+        $json = $this->send('/backend/user/update/6000', ['username' => 'renamed', 'begin_date' => '2020-01-01', 'disabled' => 'false'])->json();
+
+        $this->assertTrue($json['success']);
+        $this->assertSame(['username' => 'renamed', 'password' => 'old-hash'], $this->row('SELECT username, password FROM base_user WHERE id = 6000'));
+    }
+
+    public function testPasswordRuleIsConfigurable() {
+        $this->actingAs(1);
+        $form = ['username' => 'eve', 'password' => '123456', 'begin_date' => '2020-01-01', 'disabled' => 'false'];
+
+        set_cfg('backend.password-pattern', '/^\d{8}$/D');
+        $this->assertSame(['password'], array_column($this->send('/backend/user/insert', $form)->json(), 'name'));
+
+        set_cfg('backend.password-pattern', null);
+        $this->assertTrue($this->send('/backend/user/insert', $form)->json()['success']);
+    }
+
     public function testUserDeleteRevokesPermissions() {
         $this->actingAs(1);
         $this->exec("INSERT INTO base_user (id, username, begin_date, disabled) VALUES (6000, 'temp', '2020-01-01', FALSE)");

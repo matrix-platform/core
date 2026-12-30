@@ -4,12 +4,18 @@ namespace matrix\web\backend;
 
 class DeleteController extends Controller {
 
+    private $removed = [];
+
     public function __construct($name) {
         $this->values = [
             'confirmation' => cfg('backend.delete-confirmation'),
             'table' => table($name),
             'view' => 'backend/delete-success.php',
         ];
+    }
+
+    public function entry() {
+        return 'deny';
     }
 
     public function available() {
@@ -37,13 +43,20 @@ class DeleteController extends Controller {
             return ['args' => $args, 'view' => $this->confirmation()];
         }
 
+        $args = array_unique(array_filter($args, 'is_scalar'));
         $list = [];
+        $name = $this->table()->name();
 
         foreach ($args as $id) {
+            if (isset($this->removed[$name][$id])) {
+                // 已隨上層資料一起刪除
+                continue;
+            }
+
             $data = $this->delete($this->table(), $id);
 
             if ($data === null) {
-                break;
+                return ['error' => count($args) > 1 ? 'error.delete-outdated' : 'error.data-not-found'];
             }
 
             if ($data === false) {
@@ -64,6 +77,8 @@ class DeleteController extends Controller {
         $data = $table->model()->delete($data);
 
         if ($data) {
+            $this->removed[$table->name()][$data['id']] = true;
+
             foreach ($table->getRelations() as $relation) {
                 if ($relation['type'] === 'composition') {
                     $criterion = $relation['target']->equal($data[$relation['column']->name()]);
@@ -72,8 +87,8 @@ class DeleteController extends Controller {
                     foreach ($foreign->model()->query([$criterion]) as $child) {
                         $child = $this->delete($foreign, $child);
 
-                        if (!$child) {
-                            return $child;
+                        if ($child === false) {
+                            return false;
                         }
                     }
                 }

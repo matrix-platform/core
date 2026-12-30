@@ -10,6 +10,10 @@ class GetBundle extends Controller {
         $this->values = ['view' => 'backend/bundle/form.php'];
     }
 
+    public function entry() {
+        return 'open';
+    }
+
     public function available() {
         if ($this->method() === 'POST') {
             $pattern = preg_quote($this->name(), '/');

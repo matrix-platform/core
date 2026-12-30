@@ -13,6 +13,10 @@ class GetController extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'open';
+    }
+
     public function available() {
         if ($this->method() === 'POST') {
             $pattern = preg_quote($this->name(), '/');

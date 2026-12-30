@@ -294,4 +294,28 @@ class FileSystemTest extends TestCase {
         $this->assertSame(1000, self::snap(99999));
     }
 
+    public function testFolderThatCannotBeCreatedIsReported() {
+        $file = create_folder(APP_DATA) . 'not-a-folder';
+        file_put_contents($file, '');
+        $messages = [];
+
+        set_error_handler(function ($level, $message) use (&$messages) {
+            // 以 @ 隱藏的不算
+            if (error_reporting() & $level) {
+                $messages[] = $message;
+            }
+
+            return true;
+        });
+
+        try {
+            create_folder("{$file}/child");
+        } finally {
+            restore_error_handler();
+            unlink($file);
+        }
+
+        $this->assertContains("Unable to create folder: {$file}/child", $messages);
+    }
+
 }

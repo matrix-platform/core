@@ -29,6 +29,10 @@ class GetCustomBundle extends Controller {
         ];
     }
 
+    public function entry() {
+        return 'open';
+    }
+
     protected function process($form) {
         $folder = $this->folder();
         $file = $this->file();
